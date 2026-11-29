@@ -149,6 +149,32 @@ def find_labeled_value(soup: BeautifulSoup, label: str) -> str:
     return "N/A"
 
 
+def rankings_from_block(soup: BeautifulSoup) -> dict | None:
+    """
+    Read NET / RPI / Non-Conference RPI / ELO / SOS / Non-Conference SOS from the
+    'Rankings / Strength of Schedule' block on a Warren Nolan team page — and ONLY
+    from that block, so an opponent's 'NET: 245' further down the page can't leak in.
+    Returns None if the block can't be found (layout changed).
+    """
+    text = re.sub(r"\s+", " ", soup.get_text(" "))
+    start = re.search(r"Rankings\s*/\s*Strength of Schedule", text, re.I)
+    if not start:
+        return None
+    rest = text[start.end():]
+    end = re.search(r"Quadrant Records", rest, re.I)
+    block = rest[:end.start()] if end else rest[:700]
+    out = {}
+    for label, num in re.findall(
+        r"(Non[-\s]*Conf(?:erence)?\s+RPI|Non[-\s]*Conf(?:erence)?\s+SOS|NET|RPI|ELO|SOS)\s+(\d{1,3})\b",
+        block, re.I,
+    ):
+        low = label.lower()
+        key = ("nonconf_" + ("rpi" if "rpi" in low else "sos")) if low.startswith("non") else low
+        if key not in out and is_rank(num):
+            out[key] = num            # first occurrence wins
+    return out
+
+
 def scrape_rankings(soup: BeautifulSoup) -> dict:
     """
     Extract NET, RPI, ELO, SOS rankings from a Warren Nolan page.
@@ -156,6 +182,19 @@ def scrape_rankings(soup: BeautifulSoup) -> dict:
     """
     result = {"net": "N/A", "rpi": "N/A", "elo": "N/A", "sos": "N/A",
               "nonconf_rpi": "N/A", "nonconf_sos": "N/A", "streak": "N/A"}
+
+    # Preferred: the labeled Rankings block (all six values, nothing else on the page)
+    block = rankings_from_block(soup)
+    if block is not None:
+        result.update(block)
+        print(f"  Rankings block found: {block or 'no numeric values yet'}")
+        for table in soup.find_all("table"):
+            for row in table.find_all("tr"):
+                cells = row.find_all(["td", "th"])
+                if len(cells) >= 2 and cel(cells[0]).strip().upper() == "STREAK" and cel(cells[1]).strip():
+                    result["streak"] = cel(cells[1]).strip()
+        return result
+    print("  WARNING: Rankings block not found — falling back to looser matching (less reliable)")
 
     # Strategy 1: look for labeled <td> pairs in any table
     for table in soup.find_all("table"):
@@ -182,7 +221,7 @@ def scrape_rankings(soup: BeautifulSoup) -> dict:
 
     # Strategy 2: look for divs/spans with specific class patterns
     # Warren Nolan sometimes uses stat boxes with class names like "net", "rpi" etc.
-    for stat_key in ["net", "rpi", "elo", "sos"]:
+    for stat_key in ["rpi", "elo", "sos"]:           # never guess NET: every game row lists an opponent's NET
         if result[stat_key] != "N/A":
             continue
         # Try finding elements with matching class or id
@@ -198,7 +237,6 @@ def scrape_rankings(soup: BeautifulSoup) -> dict:
     # Strategy 3: scan all text for labeled patterns like "NET: 83" or "NET 83"
     page_text = soup.get_text()
     for stat_key, pattern in [
-        ("net", r"\bNET[:\s]+(\d{1,3})\b"),
         ("rpi", r"\bRPI[:\s]+(\d{1,3})\b"),
         ("elo", r"\bELO[:\s]+(\d{1,3})\b"),
         ("sos", r"\bSOS[:\s]+(\d{1,3})\b"),
@@ -423,10 +461,12 @@ def scrape_team(schedule_url: str, sheet_url: str) -> dict:
         sheet_records   = scrape_records(sheet_soup)
         sheet_quadrants = scrape_quadrants(sheet_soup)
 
-        # Prefer sheet data for rankings (it's more reliable there)
+        # Rankings come from the schedule page's Rankings block. The team sheet lists
+        # every opponent's NET/RPI too, so it may only fill gaps, never override.
+        sheet_block = rankings_from_block(sheet_soup) or {}
         for key in ["net", "rpi", "elo", "sos", "nonconf_rpi", "nonconf_sos"]:
-            if is_rank(sheet_rankings.get(key, "N/A")):
-                data[key] = sheet_rankings[key]
+            if data.get(key) in (None, "", "N/A") and is_rank(sheet_block.get(key, "N/A")):
+                data[key] = sheet_block[key]
 
         # Prefer sheet data for quadrants
         for key in ["q1_net", "q2_net", "q3_net", "q4_net"]:
@@ -580,6 +620,7 @@ def espn_overlay(team: dict, url: str, fill_records: bool) -> dict:
     team = dict(team)
     team["recent_results"] = games_to_recent(games)
     print(f"  ESPN: {len(games)} completed game(s); showing the latest {len(team['recent_results'])}")
+    team["streak"] = games_to_records(games)["streak"]      # never trust a scraped streak over the game list
     if fill_records:
         team.update(games_to_records(games))
         print(f"  ESPN: filled records (Warren Nolan unavailable) -> overall {team['overall']}")
@@ -593,13 +634,23 @@ def finalize_team(t: dict) -> dict:
     if played is not None and played <= 10:
         t["last10"] = t.get("overall")              # under 10 games: last 10 == season record
     rr = t.get("recent_results") or []
-    if t.get("streak") in (None, "", "N/A") and rr:
+    if rr:
         first, n = rr[0]["wl"], 0
         for r in rr:
             if r["wl"] != first:
                 break
             n += 1
-        t["streak"] = f"{n}{first}" + ("+" if n == len(rr) >= 5 else "")
+        window_full = (n == len(rr))                 # streak may extend past the 5 games shown
+        m = re.match(r"^(?:(\d+)([WL])|([WL])(\d+))\+?$", str(t.get("streak") or "").strip())
+        s_n, s_letter = (int(m.group(1) or m.group(4)), m.group(2) or m.group(3)) if m else (None, None)
+        consistent = (
+            s_letter == first
+            and ((window_full and s_n >= n) or (not window_full and s_n == n))
+        )
+        if not consistent:
+            if m:
+                print(f"  Streak '{t.get('streak')}' contradicts the game list — using {n}{first}")
+            t["streak"] = f"{n}{first}" + ("+" if window_full and len(rr) >= 5 else "")
     return t
 
 
