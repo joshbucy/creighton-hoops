@@ -1,21 +1,21 @@
 {
   "season": "2026-27",
-  "updated_utc": "2026-12-04T21:44:52.759226+00:00",
+  "updated_utc": "2026-12-05T21:39:19.435892+00:00",
   "men": {
-    "overall": "7-2",
-    "home": "3-0",
+    "overall": "7-3",
+    "home": "3-1",
     "road": "0-1",
     "neutral": "4-1",
     "conf": "0-0",
-    "last10": "7-2",
-    "streak": "1L",
+    "last10": "7-3",
+    "streak": "2L",
     "net": "83",
-    "rpi": "37",
-    "elo": "26",
-    "sos": "106",
-    "nonconf_rpi": "39",
-    "nonconf_sos": "106",
-    "q1_net": "4-1",
+    "rpi": "57",
+    "elo": "36",
+    "sos": "73",
+    "nonconf_rpi": "57",
+    "nonconf_sos": "73",
+    "q1_net": "4-2",
     "q2_net": "0-1",
     "q3_net": "0-0",
     "q4_net": "3-0",
@@ -24,8 +24,15 @@
     "bm_avg_seed": "N/A",
     "bm_bracket_count": "N/A",
     "bm_total_brackets": "N/A",
-    "summary": "At 7-2 with a 4-1 Quadrant 1 record, including neutral-site wins over Michigan, TCU and No. 22 Gonzaga, the Bluejays have a strong r\u00e9sum\u00e9 base, though a 27-point loss to No. 25 Louisville on Nov. 28 snapped a four-game win streak. A NET ranking of 83 is well short of at-large range despite a much friendlier RPI of 37, so with Big East play still at 0-0 and no road wins yet (0-1 away), their tournament case will depend on piling up quality conference wins.",
+    "summary": "At 7-3 with a two-game skid after a Maui-style run of wins over Michigan, TCU, and #22 Gonzaga, the Bluejays are a 4-2 Quadrant 1 team whose NET ranking of 83 (RPI 57) doesn't yet reflect those results. With Big East play still at 0-0 and 0-1 away from home, their at-large case depends on turning that Q1 r\u00e9sum\u00e9 into conference wins, because an 83 NET is well outside typical bubble territory right now.",
     "recent_results": [
+      {
+        "date": "Dec 5",
+        "opponent": "vs #18 Nebraska",
+        "wl": "L",
+        "score": "78-73",
+        "context": ""
+      },
       {
         "date": "Nov 28",
         "opponent": "vs #25 Louisville",
@@ -53,13 +60,6 @@
         "wl": "W",
         "score": "99-73",
         "context": "Players Era 16"
-      },
-      {
-        "date": "Nov 18",
-        "opponent": "vs Bethune-Cookman",
-        "wl": "W",
-        "score": "88-65",
-        "context": ""
       }
     ]
   },
@@ -72,17 +72,17 @@
     "last10": "5-3",
     "streak": "1W",
     "net": "91",
-    "rpi": "84",
-    "elo": "78",
+    "rpi": "85",
+    "elo": "79",
     "sos": "111",
-    "nonconf_rpi": "84",
+    "nonconf_rpi": "85",
     "nonconf_sos": "114",
     "q1_net": "1-0",
     "q2_net": "1-1",
     "q3_net": "1-0",
     "q4_net": "2-2",
     "ncaaTourney": "Out",
-    "summary": "At 5-3 with a perfect 4-0 road record but an 0-2 mark at neutral sites, the Bluejays bounced back from a 91-64 loss to Houston with an 86-79 win at Florida Gulf Coast, and they sit 91st in NET and 84th in RPI. With Big East play still ahead (0-0) and only one Quadrant 1 win, an NCAA tournament at-large bid would require a strong conference run, so a WNIT-level postseason looks like the more realistic outlook right now.",
+    "summary": "At 5-3 with a perfect 4-0 road record but an 0-2 mark on neutral courts, the Bluejays sit at NET 91 and RPI 85 and are on a one-game win streak after an 86-79 win at Florida Gulf Coast that followed a 91-64 loss to Houston. They have yet to play a Big East game and own a 1-0 Quadrant 1 record, so an NCAA at-large bid will require a strong conference run, and a WBIT bid is the more realistic outlook if they fall short.",
     "recent_results": [
       {
         "date": "Nov 29",
