@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "updated_utc": "2026-12-16T21:58:40.999005+00:00",
+  "updated_utc": "2026-12-17T18:45:55.577090+00:00",
   "men": {
     "overall": "9-3",
     "home": "5-1",
@@ -9,12 +9,12 @@
     "conf": "0-0",
     "last10": "7-3",
     "streak": "2W",
-    "net": "50",
-    "rpi": "47",
-    "elo": "32",
-    "sos": "79",
-    "nonconf_rpi": "50",
-    "nonconf_sos": "90",
+    "net": "48",
+    "rpi": "43",
+    "elo": "33",
+    "sos": "74",
+    "nonconf_rpi": "46",
+    "nonconf_sos": "81",
     "q1_net": "4-2",
     "q2_net": "1-0",
     "q3_net": "0-1",
@@ -24,7 +24,7 @@
     "bm_avg_seed": "N/A",
     "bm_bracket_count": "N/A",
     "bm_total_brackets": "N/A",
-    "summary": "At 9-3 with a No. 50 NET ranking (RPI 47) and a 4-2 mark in Quadrant 1 games, the Bluejays enter Big East play squarely on the NCAA Tournament bubble, riding a two-game win streak that includes a 73-69 win over Gonzaga and an 85-53 rout of Mount St. Mary's. Their Q1 wins, including a 97-89 win over No. 22 Gonzaga, give them a solid r\u00e9sum\u00e9 base, but losses to No. 25 Louisville (96-69) and No. 18 Nebraska (78-73) and an 0-1 road record mean they'll need a strong conference showing, especially away from home, to secure an at-large bid.",
+    "summary": "At 9-3 with a No. 48 NET, No. 43 RPI and a 4-2 Quadrant 1 mark, the Bluejays enter Big East play on the NCAA Tournament bubble, riding a two-game win streak that includes a 73-69 win over Gonzaga and an 85-53 rout of Mount St. Mary's. Their only road game so far was a loss (0-1 away), and they have dropped two of their last four to ranked opponents, so they need a strong Big East record, especially on the road, to move from the bubble to a safe at-large spot.",
     "recent_results": [
       {
         "date": "Dec 15",
@@ -64,26 +64,33 @@
     ]
   },
   "women": {
-    "overall": "6-4",
+    "overall": "6-5",
     "home": "2-1",
-    "road": "4-0",
+    "road": "4-1",
     "neutral": "0-3",
-    "conf": "0-0",
-    "last10": "6-4",
-    "streak": "1L",
-    "net": "100",
-    "rpi": "101",
-    "elo": "87",
-    "sos": "127",
-    "nonconf_rpi": "103",
-    "nonconf_sos": "132",
-    "q1_net": "0-1",
+    "conf": "0-1",
+    "last10": "5-5",
+    "streak": "2L",
+    "net": "105",
+    "rpi": "99",
+    "elo": "93",
+    "sos": "102",
+    "nonconf_rpi": "105",
+    "nonconf_sos": "140",
+    "q1_net": "0-2",
     "q2_net": "1-1",
     "q3_net": "1-1",
     "q4_net": "4-1",
     "ncaaTourney": "Out",
-    "summary": "At 6-4 with a NET of 100 and RPI of 101, the Bluejays enter Big East play (0-0) off a 64-63 loss to Kansas State, their third straight neutral-site defeat after losses to #23 Nebraska and Houston (91-64), though they are a perfect 4-0 on the road. With an 0-1 mark in Quadrant 1 and no marquee wins yet, an NCAA at-large bid looks like a long shot, so a WNIT berth is the more realistic goal unless they pick up several quality conference wins.",
+    "summary": "Sitting at 6-5 with a two-game skid, the Bluejays have lost 91-64 to Houston, 64-63 to Kansas State and 85-52 at No. 11 UConn in their last five outings, and they are 0-3 on neutral courts and 0-2 in Quadrant 1 games. With a NET of 105, an RPI of 99 and a 0-1 Big East mark, an at-large NCAA bid looks unlikely, so their realistic postseason paths are a deep run in the Big East Tournament or a WNIT berth, which would require them to clean up the rest of conference play.",
     "recent_results": [
+      {
+        "date": "Dec 16",
+        "opponent": "at #11 UConn",
+        "wl": "L",
+        "score": "85-52",
+        "context": ""
+      },
       {
         "date": "Dec 12",
         "opponent": "vs Kansas State",
@@ -111,13 +118,6 @@
         "wl": "L",
         "score": "91-64",
         "context": "Coconut Hoops - Great Egret Division"
-      },
-      {
-        "date": "Nov 22",
-        "opponent": "vs #23 Nebraska",
-        "wl": "L",
-        "score": "55-45",
-        "context": ""
       }
     ]
   }
