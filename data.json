@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "updated_utc": "2026-12-17T18:45:55.577090+00:00",
+  "updated_utc": "2026-12-18T18:31:21.687625+00:00",
   "men": {
     "overall": "9-3",
     "home": "5-1",
@@ -9,11 +9,11 @@
     "conf": "0-0",
     "last10": "7-3",
     "streak": "2W",
-    "net": "48",
+    "net": "50",
     "rpi": "43",
     "elo": "33",
     "sos": "74",
-    "nonconf_rpi": "46",
+    "nonconf_rpi": "45",
     "nonconf_sos": "81",
     "q1_net": "4-2",
     "q2_net": "1-0",
@@ -24,7 +24,7 @@
     "bm_avg_seed": "N/A",
     "bm_bracket_count": "N/A",
     "bm_total_brackets": "N/A",
-    "summary": "At 9-3 with a No. 48 NET, No. 43 RPI and a 4-2 Quadrant 1 mark, the Bluejays enter Big East play on the NCAA Tournament bubble, riding a two-game win streak that includes a 73-69 win over Gonzaga and an 85-53 rout of Mount St. Mary's. Their only road game so far was a loss (0-1 away), and they have dropped two of their last four to ranked opponents, so they need a strong Big East record, especially on the road, to move from the bubble to a safe at-large spot.",
+    "summary": "At 9-3 with a NET ranking of 50 (RPI 43) and a 4-2 mark in Quadrant 1 games, the Bluejays have built a respectable early r\u00e9sum\u00e9, highlighted by two wins over Gonzaga (97-89 and 73-69) and a current two-game winning streak. With Big East play still ahead and an 0-1 road record, they sit on the NCAA Tournament bubble, so they will need to win away games in conference to turn that r\u00e9sum\u00e9 into an at-large bid.",
     "recent_results": [
       {
         "date": "Dec 15",
@@ -71,18 +71,18 @@
     "conf": "0-1",
     "last10": "5-5",
     "streak": "2L",
-    "net": "105",
+    "net": "104",
     "rpi": "99",
     "elo": "93",
-    "sos": "102",
+    "sos": "97",
     "nonconf_rpi": "105",
-    "nonconf_sos": "140",
+    "nonconf_sos": "134",
     "q1_net": "0-2",
     "q2_net": "1-1",
     "q3_net": "1-1",
     "q4_net": "4-1",
     "ncaaTourney": "Out",
-    "summary": "Sitting at 6-5 with a two-game skid, the Bluejays have lost 91-64 to Houston, 64-63 to Kansas State and 85-52 at No. 11 UConn in their last five outings, and they are 0-3 on neutral courts and 0-2 in Quadrant 1 games. With a NET of 105, an RPI of 99 and a 0-1 Big East mark, an at-large NCAA bid looks unlikely, so their realistic postseason paths are a deep run in the Big East Tournament or a WNIT berth, which would require them to clean up the rest of conference play.",
+    "summary": "At 6-5 and on a two-game skid after losing 85-52 at No. 11 UConn and 64-63 to Kansas State, the Bluejays sit at NET 104 (RPI 99) with an 0-2 Quadrant 1 mark, an 0-3 neutral-site record and an 0-1 Big East start. An NCAA at-large bid looks like a long shot, so their realistic path to the postseason runs through a strong conference finish or a Big East tournament run, with a WNIT bid the more likely landing spot if they get back above .500.",
     "recent_results": [
       {
         "date": "Dec 16",
