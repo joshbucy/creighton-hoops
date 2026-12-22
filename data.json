@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "updated_utc": "2026-12-21T21:54:04.856776+00:00",
+  "updated_utc": "2026-12-22T20:05:51.885648+00:00",
   "men": {
     "overall": "4-2",
     "home": "6-1",
@@ -10,8 +10,8 @@
     "last10": "4-2",
     "streak": "3W",
     "net": "48",
-    "rpi": "33",
-    "elo": "27",
+    "rpi": "27",
+    "elo": "25",
     "sos": "62",
     "nonconf_rpi": "47",
     "nonconf_sos": "88",
@@ -24,7 +24,7 @@
     "bm_avg_seed": "N/A",
     "bm_bracket_count": "N/A",
     "bm_total_brackets": "N/A",
-    "summary": "At 4-2 and riding a three-game win streak (Gonzaga 73-69, Mount St. Mary's 85-53, Villanova 86-77), the Bluejays sit at NET 48 and RPI 33 after early losses to No. 25 Louisville (96-69) and No. 18 Nebraska (78-73), though the listed home/away/neutral splits (10-3) and conference record don't reconcile with the 4-2 overall mark, so those figures deserve caution. A 4-2 Quadrant 1 record gives them a credible at-large r\u00e9sum\u00e9, but with a mid-40s NET they're on the NCAA tournament bubble and need to keep winning in Big East play to feel safe.",
+    "summary": "With a 4-2 record and three straight wins, including a 73-69 victory over Gonzaga, an 85-53 rout of Mount St. Mary's and an 86-77 win over Villanova, Creighton has recovered from back-to-back losses to ranked Louisville (96-69) and Nebraska (78-73). A NET ranking of 48 (RPI 27) puts the Bluejays squarely on the NCAA Tournament bubble, so they will need to add quality Big East wins and avoid blowout losses like the Louisville game to secure an at-large bid.",
     "recent_results": [
       {
         "date": "Dec 19",
@@ -73,7 +73,7 @@
     "streak": "1W",
     "net": "102",
     "rpi": "75",
-    "elo": "84",
+    "elo": "83",
     "sos": "79",
     "nonconf_rpi": "93",
     "nonconf_sos": "116",
@@ -82,7 +82,7 @@
     "q3_net": "1-1",
     "q4_net": "4-1",
     "ncaaTourney": "Out",
-    "summary": "The reported records conflict (0-2 overall and 0-1 in the Big East, versus home/away/neutral splits that add up to 6-5 and a Dec. 20 win at DePaul), but the game log shows a Bluejays team that has won its last time out and is 3-2 in its last five after a 91-71 win at DePaul, following a 64-63 loss to Kansas State and an 85-52 loss at #11 UConn. With a NET of 102, an RPI of 75, and an 0-2 mark in Quadrant 1 games, the at-large outlook is shaky, so the Bluejays need quality Big East wins to build a postseason case, and the WBIT looks more realistic than the NCAA Tournament right now.",
+    "summary": "Though the listed 0-2 overall record conflicts with the 6-5 total implied by the home, away and neutral splits, the game log shows Creighton going 3-2 over its last five, bouncing back from an 85-52 loss at No. 11 UConn with a 91-71 win at DePaul to carry a one-game win streak. With a NET of 102, an RPI of 75, an 0-2 mark in Quadrant 1 games and a 0-3 record on neutral courts, an NCAA at-large bid looks unlikely, so the Bluejays will probably need a strong Big East run or a Big East Tournament title to avoid relying on a WBIT-level outcome.",
     "recent_results": [
       {
         "date": "Dec 20",
