@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "updated_utc": "2026-12-24T19:43:30.190928+00:00",
+  "updated_utc": "2026-12-25T19:30:17.966758+00:00",
   "men": {
     "overall": "4-3",
     "home": "6-1",
@@ -24,7 +24,7 @@
     "bm_avg_seed": "N/A",
     "bm_bracket_count": "N/A",
     "bm_total_brackets": "N/A",
-    "summary": "At 4-3 overall with a NET of 48 and an RPI of 29, the Bluejays are in the at-large mix after a 71-65 loss at Xavier ended a three-game win streak that included wins over Gonzaga, Mount St. Mary's and Villanova. Their 4-3 Quadrant 1 record and 4-2 Big East mark give them a solid NCAA Tournament r\u00e9sum\u00e9, but they need to prove themselves on the road, where they are 0-1, and the home/away/neutral splits provided (11-3 combined) don't match the 4-3 overall record, so those numbers should be verified.",
+    "summary": "Sitting at 4-3 with a NET of 48 and an RPI of 29, the Bluejays are in the at-large conversation but have lost momentum after Monday's 71-65 loss at Xavier, which followed a strong run of wins over Gonzaga and Villanova. Their 4-3 mark in Quadrant 1 games gives them a solid r\u00e9sum\u00e9 base, but they need to win more of their remaining Big East games to move safely into NCAA Tournament position (note that the home/away/neutral and conference splits in the data don't add up to the 4-3 overall record, so those figures are treated cautiously).",
     "recent_results": [
       {
         "date": "Dec 22",
@@ -82,7 +82,7 @@
     "q3_net": "2-1",
     "q4_net": "4-1",
     "ncaaTourney": "Out",
-    "summary": "The listed 0-2 overall record conflicts with the 2-1 home, 4-1 away and 0-3 neutral splits (6-5 combined) and with the recent results, but the Bluejays are clearly coming off a 78-71 loss to Butler that followed a 91-71 win at DePaul, with an 0-2 mark in Quadrant 1 games that includes an 85-52 loss at #11 UConn. With a NET of 102 (RPI 74), no Quadrant 1 wins, and a 64-63 near-miss against Kansas State, an NCAA at-large bid looks unlikely, so the WBIT is the more realistic postseason target unless they pick up quality Big East wins soon.",
+    "summary": "The reported records conflict (0-2 overall versus splits that add up to 6-5, and a 0-1 conference mark despite recent Big East play), but the recent results are clear: the Bluejays dropped a 78-71 game to Butler on Dec. 22 after a 91-71 win at DePaul, and they also lost 85-52 at #11 UConn and 64-63 to Kansas State earlier in December. With a NET of 102, an 0-2 Quadrant 1 record and an 0-3 mark on neutral courts, their at-large NCAA Tournament case is weak, so their realistic paths are a Big East tournament run for the automatic bid or a lesser postseason berth like the WBIT.",
     "recent_results": [
       {
         "date": "Dec 22",
