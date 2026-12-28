@@ -1,13 +1,13 @@
 {
   "season": "2026-27",
-  "updated_utc": "2026-12-27T18:39:07.933666+00:00",
+  "updated_utc": "2026-12-28T03:22:32.882437+00:00",
   "men": {
-    "overall": "4-3",
+    "overall": "10-4",
     "home": "6-1",
-    "road": "0-1",
+    "road": "0-2",
     "neutral": "4-1",
-    "conf": "4-2",
-    "last10": "4-3",
+    "conf": "1-1",
+    "last10": "7-3",
     "streak": "1L",
     "net": "48",
     "rpi": "29",
@@ -24,21 +24,21 @@
     "bm_avg_seed": "N/A",
     "bm_bracket_count": "N/A",
     "bm_total_brackets": "N/A",
-    "summary": "Sitting at 4-3 overall and 4-2 in the Big East with a NET of 48 and RPI of 29, the Bluejays are coming off a 71-65 loss at Xavier that ended a three-game win streak that included wins over Gonzaga and Villanova. Their 4-3 Quadrant 1 record gives them a solid bubble r\u00e9sum\u00e9, but with a 0-1 road mark and a loss to #18 Nebraska, they'll need to win Big East road games to move into safer NCAA Tournament territory (note that the reported home/neutral splits add up to more games than the 4-3 overall record, so those figures look unreliable).",
+    "summary": "At 10-4 overall and 1-1 in the Big East, the Bluejays sit on the bubble with a NET of 48 (RPI 29) after Monday's 71-65 loss at Xavier, and that loss left them 0-2 away from home. Their 4-3 Quadrant 1 record, which includes a Dec. 12 win over Gonzaga, and their 6-1 home mark give them a credible at-large case, but they'll need to start winning on the road in conference play to move from the bubble to a safe NCAA Tournament seed.",
     "recent_results": [
       {
         "date": "Dec 22",
         "opponent": "at Xavier",
         "wl": "L",
         "score": "71-65",
-        "context": ""
+        "context": "Conference"
       },
       {
         "date": "Dec 19",
         "opponent": "vs Villanova",
         "wl": "W",
         "score": "86-77",
-        "context": ""
+        "context": "Conference"
       },
       {
         "date": "Dec 15",
@@ -64,12 +64,12 @@
     ]
   },
   "women": {
-    "overall": "0-2",
-    "home": "2-1",
-    "road": "4-1",
+    "overall": "7-6",
+    "home": "2-2",
+    "road": "5-1",
     "neutral": "0-3",
-    "conf": "0-1",
-    "last10": "0-2",
+    "conf": "1-2",
+    "last10": "5-5",
     "streak": "1L",
     "net": "102",
     "rpi": "74",
@@ -82,28 +82,28 @@
     "q3_net": "2-1",
     "q4_net": "4-1",
     "ncaaTourney": "Out",
-    "summary": "Following a 78-71 loss to Butler on Dec 22, the Bluejays are 2-3 in their last five (wins over DePaul and Drake, losses to Kansas State by one point, #11 UConn by 33 and Butler), though the reported 0-2 overall record conflicts with the 6-5 total implied by their home, away and neutral splits. With a NET of 102, an RPI of 74 and an 0-2 mark in Quadrant 1, their at-large NCAA tournament case is weak, so they likely need a strong Big East run or would be looking at a WNIT-type bid.",
+    "summary": "At 7-6 overall and 1-2 in the Big East, the Bluejays are in a middling spot after a 5-5 stretch in their last 10 and a 78-71 home-or-neutral loss to Butler on Dec 22 that snapped the momentum from a 91-71 win at DePaul. With a NET of 102, an 0-2 Quadrant 1 record, and an 0-3 mark on neutral courts, an NCAA at-large bid looks unlikely, so their realistic postseason path is a WBIT push that depends on stacking Big East wins, backed by a strong 5-1 road record.",
     "recent_results": [
       {
         "date": "Dec 22",
         "opponent": "vs Butler",
         "wl": "L",
         "score": "78-71",
-        "context": ""
+        "context": "Conference"
       },
       {
         "date": "Dec 20",
         "opponent": "at DePaul",
         "wl": "W",
         "score": "91-71",
-        "context": ""
+        "context": "Conference"
       },
       {
         "date": "Dec 16",
         "opponent": "at #11 UConn",
         "wl": "L",
         "score": "85-52",
-        "context": ""
+        "context": "Conference"
       },
       {
         "date": "Dec 12",
@@ -120,5 +120,15 @@
         "context": ""
       }
     ]
+  },
+  "status": {
+    "men": {
+      "warrennolan": "ok",
+      "espn": "espn ok: 14 games, records from espn game list"
+    },
+    "women": {
+      "warrennolan": "ok",
+      "espn": "espn ok: 13 games, records from espn game list"
+    }
   }
 }
