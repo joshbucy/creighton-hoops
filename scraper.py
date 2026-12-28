@@ -38,12 +38,15 @@ SEASON_LABEL        = f"{SEASON_END_YEAR - 1}-{str(SEASON_END_YEAR)[2:]}"   # e.
 MEN_SCHEDULE_URL    = f"https://www.warrennolan.com/basketball/{SEASON_END_YEAR}/schedule/Creighton"
 MEN_SHEET_URL       = f"https://www.warrennolan.com/basketball/{SEASON_END_YEAR}/team-net-sheet?team=Creighton"
 WOMEN_SCHEDULE_URL  = f"https://www.warrennolan.com/basketballw/{SEASON_END_YEAR}/schedule/Creighton"
+MEN_SCHEDULE_URL_NEW   = f"https://www.warrennolan.com/mens-college-basketball/d1/{SEASON_END_YEAR}/team/schedule/Creighton"
+WOMEN_SCHEDULE_URL_NEW = f"https://www.warrennolan.com/womens-college-basketball/d1/{SEASON_END_YEAR}/team/schedule/Creighton"
 WOMEN_SHEET_URL     = f"https://www.warrennolan.com/basketballw/{SEASON_END_YEAR}/team-net-sheet?team=Creighton"
 # ESPN's public schedule feed (structured JSON) — used for the Last 5 Games table
 ESPN_TEAM_ID        = "156"
 ESPN_MEN_URL        = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/156/schedule"
 ESPN_WOMEN_URL      = "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/teams/156/schedule"
-SEASON_START        = datetime(SEASON_END_YEAR - 1, 10, 1, tzinfo=timezone.utc)
+# October games are exhibitions and never count toward a record; the real season opens in early November
+SEASON_START        = datetime(SEASON_END_YEAR - 1, 11, 1, tzinfo=timezone.utc)
 try:
     CENTRAL = ZoneInfo("America/Chicago")
 except Exception:
@@ -283,8 +286,8 @@ def scrape_records(soup: BeautifulSoup) -> dict:
                             result[key] = val
                             break
 
-    # Strategy 2: regex scan of full page text
-    page_text = soup.get_text()
+    # Strategy 2: regex scan of full page text (spaces inserted between elements)
+    page_text = re.sub(r"\s+", " ", soup.get_text(" "))
     record_patterns = {
         "overall": r"Overall[:\s]+(\d+-\d+)",
         "home":    r"Home[:\s]+(\d+-\d+)",
@@ -296,6 +299,13 @@ def scrape_records(soup: BeautifulSoup) -> dict:
     for key, pattern in record_patterns.items():
         if result[key] == "N/A":
             m = re.search(pattern, page_text, re.I)
+            if m and is_record(m.group(1)):
+                result[key] = m.group(1)
+
+    # Strategy 3: the page header repeats both records, e.g. "Creighton Bluejays (10-4)  Big East (1-1)"
+    for key, pattern in (("overall", r"Creighton Bluejays \((\d+-\d+)\)"), ("conf", r"Big East \((\d+-\d+)\)")):
+        if result[key] == "N/A":
+            m = re.search(pattern, page_text)
             if m and is_record(m.group(1)):
                 result[key] = m.group(1)
 
@@ -440,7 +450,7 @@ def validate_and_merge(scraped: dict, previous: dict) -> dict:
     return result
 
 
-def scrape_team(schedule_url: str, sheet_url: str) -> dict:
+def scrape_team(schedule_url: str, sheet_url: str, alt_schedule_url: str = None) -> dict:
     """
     Scrape a Warren Nolan team page and return a structured dict.
     Fetches both the schedule page and the team sheet for redundancy.
@@ -448,7 +458,13 @@ def scrape_team(schedule_url: str, sheet_url: str) -> dict:
     data = {}
 
     # Fetch schedule page (has recent results + records)
-    schedule_soup = fetch(schedule_url)
+    try:
+        schedule_soup = fetch(schedule_url)
+    except Exception as e:
+        if not alt_schedule_url:
+            raise
+        print(f"  {schedule_url} failed ({e}); trying Warren Nolan's new address scheme...")
+        schedule_soup = fetch(alt_schedule_url)
     data.update(scrape_records(schedule_soup))
     data.update(scrape_rankings(schedule_soup))
     data.update(scrape_quadrants(schedule_soup))
@@ -473,13 +489,27 @@ def scrape_team(schedule_url: str, sheet_url: str) -> dict:
             if is_record(sheet_quadrants.get(key, "N/A")):
                 data[key] = sheet_quadrants[key]
 
-        # Fill in any still-missing records from sheet
-        for key in ["overall", "home", "road", "neutral", "conf", "last10"]:
+        # Fill in any still-missing home/road/neutral splits from the sheet
+        for key in ["home", "road", "neutral"]:
             if data.get(key) == "N/A" and is_record(sheet_records.get(key, "N/A")):
                 data[key] = sheet_records[key]
 
     except Exception as e:
         print(f"  WARNING: Team sheet fetch failed — {e}")
+
+    # Warren Nolan redesigned its site (new URLs and layout). Since then the page's Overall,
+    # Conf and Last 10 values have come out wrong while Home/Road/Neutral stayed right.
+    # So: Overall is the exact sum of Home+Road+Neutral, and Conf / Last 10 are never taken
+    # from the page — they are calculated from the game list (see espn_overlay).
+    printed = {k: data.get(k) for k in ("overall", "conf", "last10")}
+    parts = [data.get(k) for k in ("home", "road", "neutral")]
+    if all(is_record(p) for p in parts):
+        w = sum(int(p.split("-")[0]) for p in parts); l = sum(int(p.split("-")[1]) for p in parts)
+        data["overall"] = f"{w}-{l}"
+    else:
+        data["overall"] = "N/A"
+    data["conf"], data["last10"] = "N/A", "N/A"
+    print(f"  Records: page printed {printed}; using overall {data['overall']} (home+road+neutral)")
 
     missing = [k for k in ("overall", "home", "road", "neutral", "conf", "last10",
                            "net", "rpi", "elo", "sos", "q1_net", "streak")
@@ -489,6 +519,16 @@ def scrape_team(schedule_url: str, sheet_url: str) -> dict:
 
 
 # ── Result validation, ESPN schedule, sanity checks ──────────────────────────
+
+# Creighton's Big East opponents. If the league membership changes, update this list.
+BIG_EAST_KEYS = ("butler", "depaul", "georgetown", "marquette", "providence",
+                 "setonhall", "stjohns", "uconn", "connecticut", "villanova", "xavier")
+
+
+def is_big_east(name: str) -> bool:
+    n = re.sub(r"[^a-z]", "", (name or "").lower())
+    return any(n.startswith(k) for k in BIG_EAST_KEYS)
+
 
 def valid_result(r: dict) -> bool:
     """A game row is usable only if every field looks like a real game."""
@@ -556,6 +596,8 @@ def fetch_espn_games(url: str) -> list:
                 continue
             team = opp.get("team") or {}
             name = team.get("location") or team.get("shortDisplayName") or team.get("displayName") or "Opponent"
+            big_east = is_big_east(name)
+            postseason = str((ev.get("seasonType") or {}).get("type")) == "3"
             rank = (opp.get("curatedRank") or {}).get("current")
             if isinstance(rank, int) and 1 <= rank <= 25:
                 name = f"#{rank} {name}"
@@ -565,7 +607,10 @@ def fetch_espn_games(url: str) -> list:
             games.append({
                 "when": when.astimezone(CENTRAL), "win": pf > pa, "pf": pf, "pa": pa,
                 "opp": name, "where": where,
-                "conf": bool(comp.get("conferenceCompetition")), "context": context[:40],
+                # conference record = regular-season games vs Big East teams (conference tournament is postseason)
+                "conf": (bool(comp.get("conferenceCompetition")) or big_east) and not postseason,
+                "conf_known": True,
+                "context": context[:40],
             })
         except Exception as e:                      # one odd event shouldn't sink the rest
             print(f"  ESPN: skipped an event ({type(e).__name__}: {e})")
@@ -596,35 +641,50 @@ def games_to_records(games: list) -> dict:
         if g["win"] != last:
             break
         n += 1
-    return {
+    out = {
         "overall": rec(games),
         "home":    rec([g for g in games if g["where"] == "home"]),
         "road":    rec([g for g in games if g["where"] == "away"]),
         "neutral": rec([g for g in games if g["where"] == "neutral"]),
-        "conf":    rec([g for g in games if g["conf"]]),
         "last10":  rec(games[-10:]),
         "streak":  f"{n}{'W' if last else 'L'}",
     }
+    if any(g["conf_known"] for g in games):          # only report conference play if ESPN tells us which games it was
+        out["conf"] = rec([g for g in games if g["conf"]])
+    return out
 
 
-def espn_overlay(team: dict, url: str, fill_records: bool) -> dict:
-    """Last 5 results from ESPN; also W-L splits if Warren Nolan was unavailable."""
+def espn_overlay(team: dict, url: str, label: str):
+    """
+    Last 5 results from ESPN, plus a cross-check of the W-L records.
+    If ESPN's game list shows MORE games than Warren Nolan's record (overall or
+    conference), Warren Nolan is behind or missing, so the game-list record is used.
+    Returns (team, note) — the note ends up in data.json so the source is never a mystery.
+    """
     try:
         games = fetch_espn_games(url)
     except Exception as e:
-        print(f"  ESPN unavailable ({type(e).__name__}: {e}) — leaving results as they are")
-        return team
+        note = f"espn failed ({type(e).__name__}: {e})"
+        print(f"  ESPN unavailable ({label}): {note} — leaving results as they are")
+        return team, note
     if not games:
-        print("  ESPN: no completed games found for this season yet")
-        return team
+        print(f"  ESPN ({label}): no completed regular-season games found yet")
+        return team, "espn: no completed games"
     team = dict(team)
     team["recent_results"] = games_to_recent(games)
-    print(f"  ESPN: {len(games)} completed game(s); showing the latest {len(team['recent_results'])}")
-    team["streak"] = games_to_records(games)["streak"]      # never trust a scraped streak over the game list
-    if fill_records:
-        team.update(games_to_records(games))
-        print(f"  ESPN: filled records (Warren Nolan unavailable) -> overall {team['overall']}")
-    return team
+    counted = games_to_records(games)
+    team["streak"] = counted["streak"]                      # never trust a scraped streak over the game list
+
+    wn_overall = team.get("overall")                       # Home+Road+Neutral from Warren Nolan
+    es_total, wn_total = total_games(counted["overall"]), total_games(wn_overall)
+    if wn_total is None or es_total >= wn_total:
+        team.update({k: v for k, v in counted.items() if k != "streak"})
+        source = "espn game list"
+    else:                                                   # ESPN's list is missing games; keep Warren Nolan's splits
+        source = "warrennolan home+road+neutral (ESPN list is behind)"
+    print(f"  Records audit ({label}): Warren Nolan {wn_overall} | ESPN game list {counted['overall']} "
+          f"(conf {counted['conf']}, last10 {counted['last10']}) over {len(games)} games -> using {source}")
+    return team, f"espn ok: {len(games)} games, records from {source}"
 
 
 def finalize_team(t: dict) -> dict:
@@ -836,9 +896,9 @@ def main() -> None:
 
     # ── Scrape men ─────────────────────────────────────────────────────────
     print("\n[1/5] Scraping men's data...")
-    men_wn_failed = False
+    men_wn_failed = "ok"
     try:
-        raw_men = scrape_team(MEN_SCHEDULE_URL, MEN_SHEET_URL)
+        raw_men = scrape_team(MEN_SCHEDULE_URL, MEN_SHEET_URL, MEN_SCHEDULE_URL_NEW)
         result["men"] = validate_and_merge(raw_men, previous_men)
         print(f"      Overall: {result['men'].get('overall')}  "
               f"NET: {result['men'].get('net')}  "
@@ -846,13 +906,13 @@ def main() -> None:
     except Exception as e:
         print(f"      Not available yet or failed ({e}) — keeping previous/blank data")
         result["men"] = previous_men
-        men_wn_failed = True
+        men_wn_failed = f"failed: {e}"
 
     # ── Scrape women ───────────────────────────────────────────────────────
     print("\n[2/5] Scraping women's data...")
-    women_wn_failed = False
+    women_wn_failed = "ok"
     try:
-        raw_women = scrape_team(WOMEN_SCHEDULE_URL, WOMEN_SHEET_URL)
+        raw_women = scrape_team(WOMEN_SCHEDULE_URL, WOMEN_SHEET_URL, WOMEN_SCHEDULE_URL_NEW)
         result["women"] = validate_and_merge(raw_women, previous_women)
         print(f"      Overall: {result['women'].get('overall')}  "
               f"NET: {result['women'].get('net')}  "
@@ -860,12 +920,18 @@ def main() -> None:
     except Exception as e:
         print(f"      Not available yet or failed ({e}) — keeping previous/blank data")
         result["women"] = previous_women
-        women_wn_failed = True
+        women_wn_failed = f"failed: {e}"
 
     # ── ESPN schedule feed: Last 5 results, plus records if Warren Nolan failed ──
     print("\n[2.5/5] Recent results from ESPN...")
-    result["men"]   = finalize_team(espn_overlay(result["men"],   ESPN_MEN_URL,   men_wn_failed))
-    result["women"] = finalize_team(espn_overlay(result["women"], ESPN_WOMEN_URL, women_wn_failed))
+    result["men"],   men_note   = espn_overlay(result["men"],   ESPN_MEN_URL,   "men")
+    result["women"], women_note = espn_overlay(result["women"], ESPN_WOMEN_URL, "women")
+    result["men"]   = finalize_team(result["men"])
+    result["women"] = finalize_team(result["women"])
+    result["status"] = {                                    # where each team's numbers came from (for debugging)
+        "men":   {"warrennolan": men_wn_failed,   "espn": men_note},
+        "women": {"warrennolan": women_wn_failed, "espn": women_note},
+    }
 
     # ── Scrape Bracket Matrix (January–March only) ─────────────────────────
     current_month = datetime.now(timezone.utc).month
