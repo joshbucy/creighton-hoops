@@ -152,6 +152,19 @@
     .pill.w { background: rgba(91,186,133,.18); color: var(--green); border: 1px solid rgba(91,186,133,.3); }
     .pill.l { background: rgba(224,96,96,.15); color: var(--red); border: 1px solid rgba(224,96,96,.25); }
 
+    /* Last game / next up */
+    .pulse-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+    @media(max-width:520px) { .pulse-grid { grid-template-columns: 1fr; } }
+    .pulse-card { background: var(--surface); border: 1px solid var(--surface3); border-radius: 4px; padding: 12px 14px; }
+    .pulse-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .pulse-text { font-size: 15px; line-height: 1.55; color: var(--text); }
+    /* Big East standings */
+    .standings-table td.rank { color: var(--dim); width: 28px; }
+    .standings-table tr.me td { background: rgba(0,92,169,.22); font-weight: 700; }
+    .standings-table td.num, .standings-table th.num { text-align: right; white-space: nowrap; }
+    .standings-table td.strk-w { color: var(--green); }
+    .standings-table td.strk-l { color: var(--red); }
+
     /* Metrics grid */
     .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
     @media(max-width:520px) { .metrics-grid { grid-template-columns: 1fr; } }
@@ -408,6 +421,21 @@ function renderPanel(d, isWomen, container) {
   banner.appendChild(txt);
   container.appendChild(banner);
 
+  // ── Last game recap + next game preview (AI, written once per game) ─────────
+  if (d.recap || d.preview) {
+    var pgrid = h('div', { class: 'pulse-grid' });
+    [['Last game', d.recap], ['Next up', d.preview]].forEach(function(p) {
+      if (!p[1]) return;
+      var card = h('div', { class: 'pulse-card' });
+      var lab = h('div', { class: 'pulse-label' });
+      lab.appendChild(h('span', { class: 'ai-dot' })); lab.appendChild(document.createTextNode(' ' + p[0]));
+      card.appendChild(lab);
+      card.appendChild(h('div', { class: 'pulse-text' }, p[1]));
+      pgrid.appendChild(card);
+    });
+    container.appendChild(pgrid);
+  }
+
   // ── At a Glance ─────────────────────────────────────────────────────────────
   container.appendChild(h('h2', {}, 'At A Glance'));
   var statRow = h('div', { class: 'stat-row' });
@@ -461,6 +489,40 @@ function renderPanel(d, isWomen, container) {
   container.appendChild(tbl);
 
   // ── Team Metrics ────────────────────────────────────────────────────────────
+  // ── Big East update: AI blurb + official standings ──────────────────────────
+  if (d.conference_update || (d.standings && d.standings.length)) {
+    container.appendChild(h('h2', {}, 'Big East Update'));
+    if (d.conference_update) {
+      var cb = h('div', { class: 'summary-banner' });
+      var clab = h('div', { class: 'summary-label' });
+      clab.appendChild(h('span', { class: 'ai-dot' })); clab.appendChild(document.createTextNode(' AI Conference Update'));
+      cb.appendChild(clab);
+      cb.appendChild(h('div', { class: 'summary-text' }, d.conference_update));
+      container.appendChild(cb);
+    }
+    if (d.standings && d.standings.length) {
+      var st = h('table', { class: 'results-table standings-table' });
+      var sh = h('thead'), shr = h('tr');
+      [['#', ''], ['School', ''], ['Big East', 'num'], ['Overall', 'num'], ['Streak', 'num']].forEach(function(c) {
+        shr.appendChild(h('th', c[1] ? { class: c[1] } : {}, c[0]));
+      });
+      sh.appendChild(shr); st.appendChild(sh);
+      var sb = h('tbody');
+      d.standings.forEach(function(r, i) {
+        var tr = h('tr', /^creighton/i.test(r.team) ? { class: 'me' } : {});
+        tr.appendChild(h('td', { class: 'rank' }, String(i + 1)));
+        tr.appendChild(h('td', {}, r.team));
+        tr.appendChild(h('td', { class: 'num' }, fmt(r.conf)));
+        tr.appendChild(h('td', { class: 'num' }, fmt(r.overall)));
+        tr.appendChild(h('td', { class: 'num ' + (/^W/i.test(r.streak || '') ? 'strk-w' : 'strk-l') }, r.streak || ''));
+        sb.appendChild(tr);
+      });
+      st.appendChild(sb);
+      container.appendChild(st);
+      container.appendChild(h('div', { class: 'quad-note' }, 'Source: official Big East standings (bigeast.com)'));
+    }
+  }
+
   container.appendChild(h('h2', {}, 'Team Metrics'));
   var mgrid = h('div', { class:'metrics-grid' });
 
@@ -603,7 +665,7 @@ var FALLBACK = {
     ncaaTourney:'Out',
     bm_status:'N/A', bm_avg_seed:'N/A', bm_bracket_count:'N/A', bm_total_brackets:'N/A',
     summary:"Preseason — live data isn't available right now. Check back once the 2026-27 season is underway.",
-    recent_results:[]
+    recent_results:[], standings:[], conference_update:'', recap:'', preview:''
   },
   women: {
     overall:'0-0', home:'0-0', road:'0-0', neutral:'0-0', conf:'0-0', last10:'0-0', streak:'N/A',
@@ -611,7 +673,7 @@ var FALLBACK = {
     q1_net:'0-0', q2_net:'0-0', q3_net:'0-0', q4_net:'0-0',
     ncaaTourney:'Out',
     summary:"Preseason — live data isn't available right now. Check back once the 2026-27 season is underway.",
-    recent_results:[]
+    recent_results:[], standings:[], conference_update:'', recap:'', preview:''
   }
 };
 
