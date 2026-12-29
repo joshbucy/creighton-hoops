@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "updated_utc": "2026-12-29T04:50:02.197732+00:00",
+  "updated_utc": "2026-12-29T21:00:06.088985+00:00",
   "men": {
     "overall": "10-4",
     "home": "6-1",
@@ -24,7 +24,7 @@
     "bm_avg_seed": "N/A",
     "bm_bracket_count": "N/A",
     "bm_total_brackets": "N/A",
-    "summary": "At 10-4 overall and 1-1 in the Big East, the Bluejays sit on the NCAA Tournament bubble with a NET of 48, an RPI of 28, and a solid 4-3 Quadrant 1 record that includes a Dec 12 win over Gonzaga. Their 0-2 road mark and the 71-65 loss at Xavier that ended a two-game win streak are concerns, so they'll need to win away games in Big East play to move from the bubble into safer at-large position.",
+    "summary": "The Bluejays sit at 10-4 (1-1 Big East) after a 71-65 loss at Xavier snapped a three-game win streak that included a 73-69 win over Gonzaga and a 4-3 mark in Quadrant 1 games. With a NET of 48 and an 0-2 road record, they are on the NCAA Tournament bubble and will need to win away from home during Big East play to move into safer at-large position.",
     "recent_results": [
       {
         "date": "Dec 22",
@@ -146,17 +146,17 @@
     "last10": "5-5",
     "streak": "1L",
     "net": "102",
-    "rpi": "73",
+    "rpi": "72",
     "elo": "94",
     "sos": "79",
     "nonconf_rpi": "93",
     "nonconf_sos": "116",
     "q1_net": "0-2",
     "q2_net": "1-2",
-    "q3_net": "2-1",
-    "q4_net": "4-1",
+    "q3_net": "3-1",
+    "q4_net": "3-1",
     "ncaaTourney": "Out",
-    "summary": "At 7-6 overall and 1-2 in the Big East, the Bluejays are stuck in the middle after a 78-71 home-court loss to Butler on Dec 22 snapped the momentum from a 91-71 win at DePaul, and they are just 5-5 over their last 10 with an 0-3 record on neutral courts. With a NET of 102, an 0-2 mark in Quadrant 1 games (including an 85-52 loss at #11 UConn), and no marquee wins, an NCAA at-large bid looks unlikely, so their postseason hopes depend on a strong league run, with a WBIT bid or a Big East Tournament run the more realistic paths.",
+    "summary": "At 7-6 overall and 1-2 in the Big East, the Bluejays are sliding, having lost three of their last four, including a 78-71 home setback to Butler and an 85-52 rout at #11 UConn, and they are 0-3 on neutral courts. With a NET of 102, an 0-2 record in Quadrant 1 games, and no marquee wins, an at-large NCAA bid looks like a long shot, so their postseason hopes likely depend on a strong conference run to reach WBIT consideration, helped by a 5-1 road mark and the 91-71 win at DePaul.",
     "recent_results": [
       {
         "date": "Dec 22",
@@ -280,6 +280,6 @@
       "bigeast_standings": "ok: 11 teams",
       "espn": "espn ok: 13 games, records from big east standings"
     },
-    "ai_cost_estimate": "$0.0317 (core $0.0093, extras $0.0224)"
+    "ai_cost_estimate": "$0.0086 (core $0.0086, extras $0.0000)"
   }
 }
