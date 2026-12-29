@@ -18,6 +18,7 @@ Environment variables:
     GITHUB_REPO         — (optional) e.g. "yourusername/creighton-hoops"
 """
 
+import hashlib
 import json
 import os
 import re
@@ -52,6 +53,16 @@ try:
 except Exception:
     CENTRAL = timezone(timedelta(hours=-6))
 
+# Official Big East standings (the primary source for Creighton's records + the conference update)
+BIGEAST_MEN_URL     = "https://www.bigeast.com/standings.aspx?path=mbball"
+BIGEAST_WOMEN_URL   = "https://www.bigeast.com/standings.aspx?path=wbball"
+
+# AI model + cost guard. Prices are Claude Sonnet 5.5 list prices (USD per token).
+CLAUDE_MODEL        = "claude-sonnet-5-5"
+PRICE_IN            = 2.00 / 1_000_000
+PRICE_OUT           = 10.00 / 1_000_000
+EXTRAS_COST_CAP     = 0.025      # max dollars of OPTIONAL AI calls (recaps/previews/conference) per run
+
 BRACKET_MATRIX      = "http://www.bracketmatrix.com"
 OUTPUT              = os.path.join(os.path.dirname(__file__), "data.json")
 
@@ -77,6 +88,8 @@ def blank_team() -> dict:
         "bm_bracket_count": "N/A", "bm_total_brackets": "N/A",
         "summary": f"Preseason — the {SEASON_LABEL} season hasn't tipped off yet. Check back once games begin.",
         "recent_results": [],
+        "standings": [], "conference_update": "", "conference_key": "",
+        "recap": "", "recap_key": "", "preview": "", "preview_key": "",
     }
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -565,19 +578,20 @@ def _espn_score(c: dict):
         return None
 
 
-def fetch_espn_games(url: str) -> list:
-    """Completed, non-exhibition games this season, oldest first."""
+def fetch_espn_schedule(url: str):
+    """(completed games oldest-first, upcoming games soonest-first) for this season; exhibitions excluded."""
     print(f"  Fetching {url}...")
     resp = requests.get(url, headers=HEADERS, timeout=20)
     resp.raise_for_status()
-    games = []
+    games, upcoming = [], []
+    now = datetime.now(timezone.utc)
     for ev in resp.json().get("events", []):
         try:
             comp = (ev.get("competitions") or [{}])[0]
             status = ((comp.get("status") or ev.get("status") or {}).get("type")) or {}
-            if not status.get("completed"):
-                continue
-            if str((ev.get("seasonType") or {}).get("type")) == "1":   # preseason/exhibition
+            completed = bool(status.get("completed"))
+            stype = str((ev.get("seasonType") or {}).get("type"))
+            if stype == "1":                                   # preseason / exhibition
                 continue
             when = _parse_espn_date(ev.get("date"))
             if not when or when < SEASON_START:
@@ -591,31 +605,42 @@ def fetch_espn_games(url: str) -> list:
                     opp = c
             if not us or not opp:
                 continue
-            pf, pa = _espn_score(us), _espn_score(opp)
-            if pf is None or pa is None or pf == pa:
-                continue
             team = opp.get("team") or {}
             name = team.get("location") or team.get("shortDisplayName") or team.get("displayName") or "Opponent"
             big_east = is_big_east(name)
-            postseason = str((ev.get("seasonType") or {}).get("type")) == "3"
+            postseason = stype == "3"
             rank = (opp.get("curatedRank") or {}).get("current")
+            plain_name = name
             if isinstance(rank, int) and 1 <= rank <= 25:
                 name = f"#{rank} {name}"
             where = "neutral" if comp.get("neutralSite") else ("away" if us.get("homeAway") == "away" else "home")
             notes = comp.get("notes") or []
             context = (notes[0].get("headline", "") if notes and isinstance(notes[0], dict) else "")
-            games.append({
-                "when": when.astimezone(CENTRAL), "win": pf > pa, "pf": pf, "pa": pa,
-                "opp": name, "where": where,
-                # conference record = regular-season games vs Big East teams (conference tournament is postseason)
-                "conf": (bool(comp.get("conferenceCompetition")) or big_east) and not postseason,
-                "conf_known": True,
-                "context": context[:40],
-            })
+            # conference record = regular-season games vs Big East teams (conference tournament is postseason)
+            is_conf = (bool(comp.get("conferenceCompetition")) or big_east) and not postseason
+            if completed:
+                pf, pa = _espn_score(us), _espn_score(opp)
+                if pf is None or pa is None or pf == pa:
+                    continue
+                games.append({
+                    "when": when.astimezone(CENTRAL), "win": pf > pa, "pf": pf, "pa": pa,
+                    "opp": name, "opp_plain": plain_name, "where": where,
+                    "conf": is_conf, "conf_known": True, "context": context[:40],
+                })
+            elif when > now:
+                upcoming.append({
+                    "when": when.astimezone(CENTRAL), "opp": name, "opp_plain": plain_name,
+                    "where": where, "conf": is_conf, "context": context[:40],
+                })
         except Exception as e:                      # one odd event shouldn't sink the rest
             print(f"  ESPN: skipped an event ({type(e).__name__}: {e})")
     games.sort(key=lambda g: g["when"])
-    return games
+    upcoming.sort(key=lambda g: g["when"])
+    return games, upcoming
+
+
+def fetch_espn_games(url: str) -> list:
+    return fetch_espn_schedule(url)[0]
 
 
 def games_to_recent(games: list) -> list:
@@ -654,37 +679,164 @@ def games_to_records(games: list) -> dict:
     return out
 
 
-def espn_overlay(team: dict, url: str, label: str):
+def fetch_bigeast_standings(url: str) -> list:
     """
-    Last 5 results from ESPN, plus a cross-check of the W-L records.
-    If ESPN's game list shows MORE games than Warren Nolan's record (overall or
-    conference), Warren Nolan is behind or missing, so the game-list record is used.
-    Returns (team, note) — the note ends up in data.json so the source is never a mystery.
+    Official standings table from bigeast.com. The men's and women's tables have different column
+    layouts, so rows are read from the right edge (Home, Away, Neutral, Streak) and each row must
+    check out against itself: Home + Away + Neutral has to equal the page's own Overall column.
+    """
+    soup = fetch(url)
+    rows, seen = [], set()
+    for tr in soup.find_all("tr"):
+        cells = [cel(c) for c in tr.find_all(["td", "th"])]
+        if len(cells) < 10 or not cells[0] or cells[0].lower() in seen:
+            continue
+        team = cells[0]
+        recs = [c for c in cells[1:] if is_record(c)]
+        home, away, neutral, streak = cells[-4], cells[-3], cells[-2], cells[-1]
+        if not (recs and is_record(home) and is_record(away) and is_record(neutral)
+                and re.match(r"^[WL]\d+$", streak)):
+            continue
+        w = sum(int(x.split("-")[0]) for x in (home, away, neutral))
+        l = sum(int(x.split("-")[1]) for x in (home, away, neutral))
+        overall = f"{w}-{l}"
+        if overall not in cells:
+            print(f"  Standings row for {team} failed its self-check ({overall} not in {cells}) — skipped")
+            continue
+        seen.add(team.lower())
+        rows.append({"team": team, "conf": recs[0], "overall": overall, "home": home,
+                     "road": away, "neutral": neutral, "streak": streak})
+    print(f"  Big East standings: {len(rows)} teams read from {url}")
+    return rows
+
+
+def find_row(rows: list, name: str):
+    n = re.sub(r"[^a-z]", "", (name or "").lower())
+    return next((r for r in rows if re.sub(r"[^a-z]", "", r["team"].lower()) == n
+                 or (n and re.sub(r"[^a-z]", "", r["team"].lower()).startswith(n))), None)
+
+
+def apply_standings(team: dict, rows: list):
+    """Creighton's official row becomes the source for overall / conference / splits / streak."""
+    me = find_row(rows, "Creighton")
+    if not me:
+        return team, False
+    team = dict(team)
+    team.update({k: me[k] for k in ("overall", "conf", "home", "road", "neutral", "streak")})
+    return team, True
+
+
+def _when_str(dt) -> str:
+    return f"{dt.strftime('%a, %b')} {dt.day} at {dt.strftime('%I:%M %p').lstrip('0')} CT"
+
+
+def make_extras(team: dict, ctx, rows: list, gender: str) -> dict:
+    """Standings table + AI recap, preview and conference update. Each is cached by a key so it is only re-written when something changed."""
+    team = dict(team)
+    if rows:
+        team["standings"] = [{"team": r["team"], "conf": r["conf"], "overall": r["overall"], "streak": r["streak"]} for r in rows]
+    games = (ctx or {}).get("games") or []
+    upcoming = (ctx or {}).get("upcoming") or []
+    me = find_row(rows, "Creighton") or {}
+    form = (f"Creighton is {team.get('overall', 'N/A')} overall, {team.get('conf', 'N/A')} in the Big East, "
+            f"streak {team.get('streak', 'N/A')}.")
+
+    # ── last game recap ────────────────────────────────────────────────────
+    if games:
+        g = games[-1]
+        key = f"{g['when'].date()}|{g['opp']}|{g['pf']}-{g['pa']}"
+        if team.get("recap_key") != key or not team.get("recap"):
+            prompt = (
+                f"Write ONE sentence (max 35 words) recapping this Creighton {gender}'s basketball game for a fan site. "
+                f"Use only these facts, no preamble.\n"
+                f"Game: Creighton {'won' if g['win'] else 'lost'} {max(g['pf'], g['pa'])}-{min(g['pf'], g['pa'])} "
+                f"{'at' if g['where'] == 'away' else 'vs'} {g['opp']} on {g['when'].strftime('%b')} {g['when'].day}"
+                f"{' (neutral site)' if g['where'] == 'neutral' else ''}{' — a Big East game' if g['conf'] else ''}.\n"
+                f"Afterward: {form}")
+            text = claude_text(prompt, extra=True, label=f"{gender} recap")
+            if text:
+                team["recap"], team["recap_key"] = text, key
+    # ── next game preview ──────────────────────────────────────────────────
+    if upcoming:
+        u = upcoming[0]
+        key = f"{u['when'].date()}|{u['opp']}"
+        if team.get("preview_key") != key or not team.get("preview"):
+            orow = find_row(rows, u["opp_plain"]) if u["conf"] else None
+            opp_line = (f"{u['opp']} is {orow['conf']} in the Big East, {orow['overall']} overall, streak {orow['streak']}."
+                        if orow else "")
+            last = (f"Last game: {'W' if games[-1]['win'] else 'L'} {max(games[-1]['pf'], games[-1]['pa'])}-"
+                    f"{min(games[-1]['pf'], games[-1]['pa'])} {'at' if games[-1]['where'] == 'away' else 'vs'} {games[-1]['opp']}."
+                    if games else "")
+            prompt = (
+                f"Write ONE or TWO sentences (max 45 words) previewing Creighton's next {gender}'s basketball game for a fan site. "
+                f"Use only these facts; no preamble; do not predict a score.\n"
+                f"Next game: {_when_str(u['when'])}, {'at' if u['where'] == 'away' else 'vs'} {u['opp']}"
+                f"{' (neutral site)' if u['where'] == 'neutral' else ''}{' — a Big East game' if u['conf'] else ''}.\n"
+                f"{form} {last}\n{opp_line}")
+            text = claude_text(prompt, extra=True, label=f"{gender} preview")
+            if text:
+                team["preview"], team["preview_key"] = text, key
+    elif team.get("preview"):
+        team["preview"], team["preview_key"] = "", ""        # no games left on the schedule
+
+    # ── conference update ──────────────────────────────────────────────────
+    if rows:
+        ckey = hashlib.md5("|".join(f"{r['team']}:{r['conf']}:{r['streak']}" for r in rows).encode()).hexdigest()[:10]
+        if team.get("conference_key") != ckey or not team.get("conference_update"):
+            table = "\n".join(f"{i}. {r['team']}: Big East {r['conf']}, overall {r['overall']}, streak {r['streak']}"
+                               for i, r in enumerate(rows, 1))
+            pos = next((i for i, r in enumerate(rows, 1) if r["team"].lower().startswith("creighton")), None)
+            prompt = (
+                f"Write the 'Big East Update' for a Creighton fan site ({gender}'s basketball, {SEASON_LABEL}). "
+                f"Current official Big East standings, in order:\n{table}\n"
+                f"Creighton is listed {pos}{'st' if pos == 1 else 'nd' if pos == 2 else 'rd' if pos == 3 else 'th'}. "
+                f"Write exactly 3 sentences: who is leading the league, where Creighton stands relative to the leaders "
+                f"and the rest of the pack, and one other team or streak worth noting. Use ONLY the facts above — "
+                f"no injuries, rankings or results you weren't given. No preamble.")
+            text = claude_text(prompt, extra=True, label=f"{gender} conference update")
+            if text:
+                team["conference_update"], team["conference_key"] = text, ckey
+    return team
+
+
+def espn_overlay(team: dict, url: str, label: str, official: bool = False):
+    """
+    Last 5 results (and recap/preview context) from ESPN, plus a cross-check of the W-L records.
+    `official` means the records came from the Big East standings: they are kept unless ESPN's game
+    list shows MORE games (standings lag a day). Otherwise ESPN's list wins unless it is behind.
+    Returns (team, note, ctx) — the note ends up in data.json so the source is never a mystery.
     """
     try:
-        games = fetch_espn_games(url)
+        games, upcoming = fetch_espn_schedule(url)
     except Exception as e:
         note = f"espn failed ({type(e).__name__}: {e})"
         print(f"  ESPN unavailable ({label}): {note} — leaving results as they are")
-        return team, note
+        return team, note, None
+    ctx = {"games": games, "upcoming": upcoming}
     if not games:
         print(f"  ESPN ({label}): no completed regular-season games found yet")
-        return team, "espn: no completed games"
+        return team, "espn: no completed games", ctx
     team = dict(team)
     team["recent_results"] = games_to_recent(games)
     counted = games_to_records(games)
     team["streak"] = counted["streak"]                      # never trust a scraped streak over the game list
 
-    wn_overall = team.get("overall")                       # Home+Road+Neutral from Warren Nolan
+    wn_overall = team.get("overall")
     es_total, wn_total = total_games(counted["overall"]), total_games(wn_overall)
-    if wn_total is None or es_total >= wn_total:
+    use_espn = (wn_total is None or es_total > wn_total) if official else (wn_total is None or es_total >= wn_total)
+    if use_espn:
         team.update({k: v for k, v in counted.items() if k != "streak"})
-        source = "espn game list"
-    else:                                                   # ESPN's list is missing games; keep Warren Nolan's splits
-        source = "warrennolan home+road+neutral (ESPN list is behind)"
-    print(f"  Records audit ({label}): Warren Nolan {wn_overall} | ESPN game list {counted['overall']} "
-          f"(conf {counted['conf']}, last10 {counted['last10']}) over {len(games)} games -> using {source}")
-    return team, f"espn ok: {len(games)} games, records from {source}"
+        source = "espn game list" + (" (ahead of the Big East standings)" if official else "")
+    else:
+        source = "big east standings" if official else "warrennolan home+road+neutral (ESPN list is behind)"
+        if official:
+            team["last10"] = counted["last10"]
+    print(f"  Records audit ({label}): {'Big East standings' if official else 'Warren Nolan'} {wn_overall} | "
+          f"ESPN game list {counted['overall']} (conf {counted['conf']}, last10 {counted['last10']}) "
+          f"over {len(games)} games -> using {source}")
+    if official and not use_espn and es_total == wn_total and counted["overall"] != wn_overall:
+        print(f"  NOTE ({label}): same number of games but different W-L split — keeping the official standings, please check")
+    return team, f"espn ok: {len(games)} games, records from {source}", ctx
 
 
 def finalize_team(t: dict) -> dict:
@@ -714,16 +866,45 @@ def finalize_team(t: dict) -> dict:
     return t
 
 
+# ── Claude calls (with cost tracking) ─────────────────────────────────────────
+
+SPEND = {"core": 0.0, "extras": 0.0}
+
+
+def claude_text(prompt: str, max_tokens: int = 1024, extra: bool = False, label: str = "") -> str:
+    """
+    One Claude call. Optional ('extra') calls are skipped once this run's optional budget is used up;
+    they are simply retried on the next run. Every call's real cost is added up from the API's usage numbers.
+    """
+    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    if not api_key:
+        print(f"  WARNING: ANTHROPIC_API_KEY not set — skipping {label or 'AI call'}.")
+        return ""
+    if extra and SPEND["extras"] >= EXTRAS_COST_CAP:
+        print(f"  Skipping {label}: this run's optional-call budget (${EXTRAS_COST_CAP:.3f}) is used up; will retry next run")
+        return ""
+    try:
+        client = anthropic.Anthropic(api_key=api_key)
+        message = client.messages.create(
+            model=CLAUDE_MODEL, max_tokens=max_tokens,
+            messages=[{"role": "user", "content": prompt}],
+        )
+    except Exception as e:
+        print(f"  WARNING: Claude API error on {label} ({type(e).__name__}) — {e}")
+        return ""
+    usage = getattr(message, "usage", None)
+    cost = ((getattr(usage, "input_tokens", 0) or 0) * PRICE_IN
+            + (getattr(usage, "output_tokens", 0) or 0) * PRICE_OUT)
+    SPEND["extras" if extra else "core"] += cost
+    # Newer models may return a thinking block before the answer: keep only the text blocks.
+    text_out = "".join(b.text for b in message.content if getattr(b, "type", "") == "text").strip()
+    print(f"  [{label}] ~${cost:.4f}" + ("" if text_out else "  (WARNING: no text returned)"))
+    return text_out
+
+
 # ── AI Summary ────────────────────────────────────────────────────────────────
 
 def generate_summary(team_data: dict, gender: str) -> str:
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    if not api_key:
-        print("  WARNING: ANTHROPIC_API_KEY not set — skipping AI summary.")
-        return ""
-
-    client = anthropic.Anthropic(api_key=api_key)
-
     recent_str = "\n".join(
         f"  {r['date']}: {r['wl']} {r['score']} {r['opponent']}"
         for r in team_data.get("recent_results", [])
@@ -756,23 +937,7 @@ Here is their current data:
 
 Write exactly 2 sentences summarizing where this team stands right now and their postseason outlook. Be specific and use the actual data above. Be direct — no preamble. Do not start with "Creighton" — vary the opening."""
 
-    try:
-        message = client.messages.create(
-            model="claude-sonnet-5-5",
-            max_tokens=1024,
-            messages=[{"role": "user", "content": prompt}]
-        )
-        # Newer models may return a thinking block before the answer, so
-        # collect only the text blocks instead of assuming content[0] is text.
-        text_out = "".join(
-            b.text for b in message.content if getattr(b, "type", "") == "text"
-        ).strip()
-        if not text_out:
-            print("  WARNING: Claude returned no text content")
-        return text_out
-    except Exception as e:
-        print(f"  WARNING: Claude API error ({type(e).__name__}) — {e}")
-        return ""
+    return claude_text(prompt, 1024, extra=False, label=f"{gender} summary")
 
 
 # ── Bracket Matrix ────────────────────────────────────────────────────────────
@@ -924,13 +1089,23 @@ def main() -> None:
 
     # ── ESPN schedule feed: Last 5 results, plus records if Warren Nolan failed ──
     print("\n[2.5/5] Recent results from ESPN...")
-    result["men"],   men_note   = espn_overlay(result["men"],   ESPN_MEN_URL,   "men")
-    result["women"], women_note = espn_overlay(result["women"], ESPN_WOMEN_URL, "women")
+    standings, standings_note, official = {}, {}, {}
+    for label, url, key in (("men", BIGEAST_MEN_URL, "men"), ("women", BIGEAST_WOMEN_URL, "women")):
+        try:
+            standings[label] = fetch_bigeast_standings(url)
+            standings_note[label] = f"ok: {len(standings[label])} teams"
+        except Exception as e:
+            standings[label] = []
+            standings_note[label] = f"failed: {type(e).__name__}: {e}"
+            print(f"  Big East standings unavailable ({label}): {e}")
+        result[key], official[label] = apply_standings(result[key], standings[label])
+    result["men"],   men_note,   men_ctx   = espn_overlay(result["men"],   ESPN_MEN_URL,   "men",   official["men"])
+    result["women"], women_note, women_ctx = espn_overlay(result["women"], ESPN_WOMEN_URL, "women", official["women"])
     result["men"]   = finalize_team(result["men"])
     result["women"] = finalize_team(result["women"])
     result["status"] = {                                    # where each team's numbers came from (for debugging)
-        "men":   {"warrennolan": men_wn_failed,   "espn": men_note},
-        "women": {"warrennolan": women_wn_failed, "espn": women_note},
+        "men":   {"warrennolan": men_wn_failed,   "bigeast_standings": standings_note["men"],   "espn": men_note},
+        "women": {"warrennolan": women_wn_failed, "bigeast_standings": standings_note["women"], "espn": women_note},
     }
 
     # ── Scrape Bracket Matrix (January–March only) ─────────────────────────
@@ -959,6 +1134,14 @@ def main() -> None:
         result["women"]["summary"] = new_summary or previous_women.get("summary", "")
         if new_summary:
             print(f"  → {result['women']['summary'][:80]}...")
+
+    # ── Optional extras: recap, preview, conference update (capped per run) ──
+    print("\n[4.5/5] Recaps, previews and conference updates...")
+    result["men"]   = make_extras(result["men"],   men_ctx,   standings["men"],   "men")
+    result["women"] = make_extras(result["women"], women_ctx, standings["women"], "women")
+    total_cost = SPEND["core"] + SPEND["extras"]
+    result["status"]["ai_cost_estimate"] = f"${total_cost:.4f} (core ${SPEND['core']:.4f}, extras ${SPEND['extras']:.4f})"
+    print(f"  Estimated AI spend this run: {result['status']['ai_cost_estimate']}")
 
     # ── Write data.json ────────────────────────────────────────────────────
     print(f"\n[5/5] Writing {OUTPUT}...")
