@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "updated_utc": "2026-12-28T23:35:14.173062+00:00",
+  "updated_utc": "2026-12-29T04:50:02.197732+00:00",
   "men": {
     "overall": "10-4",
     "home": "6-1",
@@ -10,7 +10,7 @@
     "last10": "7-3",
     "streak": "1L",
     "net": "48",
-    "rpi": "29",
+    "rpi": "28",
     "elo": "37",
     "sos": "62",
     "nonconf_rpi": "47",
@@ -24,7 +24,7 @@
     "bm_avg_seed": "N/A",
     "bm_bracket_count": "N/A",
     "bm_total_brackets": "N/A",
-    "summary": "At 10-4 overall and 1-1 in the Big East, the Bluejays are sitting on the NCAA Tournament bubble with a No. 48 NET and No. 29 RPI after Monday's 71-65 loss at Xavier. A 4-3 Quadrant 1 record and a Dec. 12 win over Gonzaga give them a solid r\u00e9sum\u00e9 base, but an 0-2 road mark makes the road-heavy Big East schedule the key test for earning an at-large bid.",
+    "summary": "At 10-4 overall and 1-1 in the Big East, the Bluejays sit on the NCAA Tournament bubble with a NET of 48, an RPI of 28, and a solid 4-3 Quadrant 1 record that includes a Dec 12 win over Gonzaga. Their 0-2 road mark and the 71-65 loss at Xavier that ended a two-game win streak are concerns, so they'll need to win away games in Big East play to move from the bubble into safer at-large position.",
     "recent_results": [
       {
         "date": "Dec 22",
@@ -61,7 +61,81 @@
         "score": "78-73",
         "context": ""
       }
-    ]
+    ],
+    "standings": [
+      {
+        "team": "St. John's",
+        "conf": "2-0",
+        "overall": "12-2",
+        "streak": "W2"
+      },
+      {
+        "team": "Marquette",
+        "conf": "2-0",
+        "overall": "10-4",
+        "streak": "W6"
+      },
+      {
+        "team": "UConn",
+        "conf": "1-0",
+        "overall": "9-4",
+        "streak": "W1"
+      },
+      {
+        "team": "Seton Hall",
+        "conf": "1-1",
+        "overall": "12-2",
+        "streak": "L1"
+      },
+      {
+        "team": "Creighton",
+        "conf": "1-1",
+        "overall": "10-4",
+        "streak": "L1"
+      },
+      {
+        "team": "Xavier",
+        "conf": "1-1",
+        "overall": "10-4",
+        "streak": "W1"
+      },
+      {
+        "team": "Villanova",
+        "conf": "1-1",
+        "overall": "9-4",
+        "streak": "W1"
+      },
+      {
+        "team": "Providence",
+        "conf": "1-1",
+        "overall": "8-6",
+        "streak": "L2"
+      },
+      {
+        "team": "DePaul",
+        "conf": "0-1",
+        "overall": "9-4",
+        "streak": "W1"
+      },
+      {
+        "team": "Georgetown",
+        "conf": "0-2",
+        "overall": "9-5",
+        "streak": "L2"
+      },
+      {
+        "team": "Butler",
+        "conf": "0-2",
+        "overall": "7-7",
+        "streak": "L2"
+      }
+    ],
+    "recap": "Creighton dropped a 71-65 Big East road game at Xavier on Dec. 22, falling to 10-4 overall and 1-1 in conference play while snapping into a one-game losing streak.",
+    "recap_key": "2026-12-22|Xavier|65-71",
+    "preview": "Creighton (10-4, 1-1 Big East) looks to rebound from a 71-65 loss at Xavier when it hosts Marquette on Thursday, Dec. 31, at 4:00 PM CT. The Golden Eagles arrive 10-4 and 2-0 in the league, riding a six-game winning streak.\n\nWait\u2014the facts don't specify home or away, so here's the corrected version:\n\nCreighton (10-4, 1-1 Big East) looks to bounce back from a 71-65 loss at Xavier when it faces Marquette on Thursday, Dec. 31, at 4:00 PM CT. The Golden Eagles arrive 10-4 overall and 2-0 in the Big East, riding a six-game win streak.",
+    "preview_key": "2026-12-31|Marquette",
+    "conference_update": "St. John's sits atop the Big East at 2-0 in conference play and 12-2 overall, with Marquette also unbeaten at 2-0 and UConn next at 1-0. Creighton is fifth at 1-1 in the league (10-4 overall) and snapped back by a loss in its last game, putting the Jays a game behind the two 2-0 teams, level in conference record with Seton Hall, Xavier, Villanova and Providence, and ahead of DePaul, Georgetown and Butler. The team to watch is Marquette, whose six-game winning streak is the longest in the league and has it right on St. John's heels.",
+    "conference_key": "7732869dd2"
   },
   "women": {
     "overall": "7-6",
@@ -72,7 +146,7 @@
     "last10": "5-5",
     "streak": "1L",
     "net": "102",
-    "rpi": "74",
+    "rpi": "73",
     "elo": "94",
     "sos": "79",
     "nonconf_rpi": "93",
@@ -82,7 +156,7 @@
     "q3_net": "2-1",
     "q4_net": "4-1",
     "ncaaTourney": "Out",
-    "summary": "At 7-6 overall and 1-2 in the Big East, the Bluejays are stuck in the middle of the pack, coming off a 78-71 home loss to Butler that followed a 91-71 win at DePaul and a 85-52 blowout at #11 UConn. With a NET of 102, an 0-2 Quadrant 1 record, and an 0-3 mark on neutral courts, an NCAA at-large bid looks unlikely, so their realistic paths are a strong conference run (they are 5-1 away from home) to build a WNIT case or a Big East Tournament title.",
+    "summary": "At 7-6 overall and 1-2 in the Big East, the Bluejays are stuck in the middle after a 78-71 home-court loss to Butler on Dec 22 snapped the momentum from a 91-71 win at DePaul, and they are just 5-5 over their last 10 with an 0-3 record on neutral courts. With a NET of 102, an 0-2 mark in Quadrant 1 games (including an 85-52 loss at #11 UConn), and no marquee wins, an NCAA at-large bid looks unlikely, so their postseason hopes depend on a strong league run, with a WBIT bid or a Big East Tournament run the more realistic paths.",
     "recent_results": [
       {
         "date": "Dec 22",
@@ -119,16 +193,93 @@
         "score": "62-50",
         "context": ""
       }
-    ]
+    ],
+    "standings": [
+      {
+        "team": "Butler",
+        "conf": "4-0",
+        "overall": "15-0",
+        "streak": "W15"
+      },
+      {
+        "team": "St. John's",
+        "conf": "4-0",
+        "overall": "12-3",
+        "streak": "W8"
+      },
+      {
+        "team": "UConn",
+        "conf": "3-0",
+        "overall": "10-5",
+        "streak": "W1"
+      },
+      {
+        "team": "Xavier",
+        "conf": "3-1",
+        "overall": "9-5",
+        "streak": "W2"
+      },
+      {
+        "team": "Villanova",
+        "conf": "3-1",
+        "overall": "8-7",
+        "streak": "L1"
+      },
+      {
+        "team": "Georgetown",
+        "conf": "2-2",
+        "overall": "8-8",
+        "streak": "W1"
+      },
+      {
+        "team": "Creighton",
+        "conf": "1-2",
+        "overall": "7-6",
+        "streak": "L1"
+      },
+      {
+        "team": "Seton Hall",
+        "conf": "1-3",
+        "overall": "7-9",
+        "streak": "L1"
+      },
+      {
+        "team": "DePaul",
+        "conf": "0-4",
+        "overall": "10-6",
+        "streak": "L1"
+      },
+      {
+        "team": "Marquette",
+        "conf": "0-4",
+        "overall": "7-8",
+        "streak": "W1"
+      },
+      {
+        "team": "Providence",
+        "conf": "0-4",
+        "overall": "4-11",
+        "streak": "L2"
+      }
+    ],
+    "recap": "Creighton fell 78-71 to Butler in a Dec. 22 Big East game, dropping the Bluejays to 7-6 overall and 1-2 in conference play with their record now showing a one-game losing streak.",
+    "recap_key": "2026-12-22|Butler|71-78",
+    "preview": "Creighton (7-6, 1-2 Big East) looks to rebound from a 78-71 loss to Butler when it visits Seton Hall (7-9, 1-3) on Wednesday, Dec. 30, at noon CT. Both teams enter this Big East matchup on one-game losing streaks.",
+    "preview_key": "2026-12-30|Seton Hall",
+    "conference_update": "Butler and St. John's are the only unbeaten teams in Big East play at 4-0, and Butler is also a perfect 15-0 overall with a 15-game winning streak. Creighton sits seventh at 1-2 in the league (7-6 overall, with a one-game losing streak), behind Georgetown at 2-2 and well back of the leaders, but ahead of Seton Hall at 1-3 and the three winless teams at the bottom. Speaking of those teams, DePaul is 0-4 in conference play despite a 10-6 overall record, the best mark of the three winless teams alongside Marquette (7-8) and Providence (4-11).",
+    "conference_key": "25670a9d17"
   },
   "status": {
     "men": {
       "warrennolan": "ok",
-      "espn": "espn ok: 14 games, records from espn game list"
+      "bigeast_standings": "ok: 11 teams",
+      "espn": "espn ok: 14 games, records from big east standings"
     },
     "women": {
       "warrennolan": "ok",
-      "espn": "espn ok: 13 games, records from espn game list"
-    }
+      "bigeast_standings": "ok: 11 teams",
+      "espn": "espn ok: 13 games, records from big east standings"
+    },
+    "ai_cost_estimate": "$0.0317 (core $0.0093, extras $0.0224)"
   }
 }
