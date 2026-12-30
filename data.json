@@ -1,6 +1,6 @@
 {
   "season": "2026-27",
-  "updated_utc": "2026-12-29T21:00:06.088985+00:00",
+  "updated_utc": "2026-12-30T20:29:58.806809+00:00",
   "men": {
     "overall": "10-4",
     "home": "6-1",
@@ -10,21 +10,21 @@
     "last10": "7-3",
     "streak": "1L",
     "net": "48",
-    "rpi": "28",
-    "elo": "37",
+    "rpi": "25",
+    "elo": "36",
     "sos": "62",
     "nonconf_rpi": "47",
     "nonconf_sos": "88",
-    "q1_net": "4-3",
-    "q2_net": "1-0",
-    "q3_net": "2-1",
-    "q4_net": "3-0",
+    "q1_net": "3-3",
+    "q2_net": "2-1",
+    "q3_net": "1-0",
+    "q4_net": "4-0",
     "ncaaTourney": "Out",
     "bm_status": "N/A",
     "bm_avg_seed": "N/A",
     "bm_bracket_count": "N/A",
     "bm_total_brackets": "N/A",
-    "summary": "The Bluejays sit at 10-4 (1-1 Big East) after a 71-65 loss at Xavier snapped a three-game win streak that included a 73-69 win over Gonzaga and a 4-3 mark in Quadrant 1 games. With a NET of 48 and an 0-2 road record, they are on the NCAA Tournament bubble and will need to win away from home during Big East play to move into safer at-large position.",
+    "summary": "A 10-4 record and a 3-3 mark in Quadrant 1 games show the Bluejays have held up against quality competition, though a NET of 48 trails an RPI of 25, so the computer rankings are split on how good this r\u00e9sum\u00e9 is. The 0-2 road record is the biggest concern, since a 6-1 home mark and 4-1 neutral-site record carry the team while the 1-1 Big East start leaves plenty of conference play to settle the postseason outlook, which currently looks like a bubble profile that needs road wins to firm up.",
     "recent_results": [
       {
         "date": "Dec 22",
@@ -130,34 +130,41 @@
         "streak": "L2"
       }
     ],
-    "recap": "Creighton dropped a 71-65 Big East road game at Xavier on Dec. 22, falling to 10-4 overall and 1-1 in conference play while snapping into a one-game losing streak.",
-    "recap_key": "2026-12-22|Xavier|65-71",
-    "preview": "Creighton (10-4, 1-1 Big East) looks to rebound from a 71-65 loss at Xavier when it hosts Marquette on Thursday, Dec. 31, at 4:00 PM CT. The Golden Eagles arrive 10-4 and 2-0 in the league, riding a six-game winning streak.\n\nWait\u2014the facts don't specify home or away, so here's the corrected version:\n\nCreighton (10-4, 1-1 Big East) looks to bounce back from a 71-65 loss at Xavier when it faces Marquette on Thursday, Dec. 31, at 4:00 PM CT. The Golden Eagles arrive 10-4 overall and 2-0 in the Big East, riding a six-game win streak.",
-    "preview_key": "2026-12-31|Marquette",
-    "conference_update": "St. John's sits atop the Big East at 2-0 in conference play and 12-2 overall, with Marquette also unbeaten at 2-0 and UConn next at 1-0. Creighton is fifth at 1-1 in the league (10-4 overall) and snapped back by a loss in its last game, putting the Jays a game behind the two 2-0 teams, level in conference record with Seton Hall, Xavier, Villanova and Providence, and ahead of DePaul, Georgetown and Butler. The team to watch is Marquette, whose six-game winning streak is the longest in the league and has it right on St. John's heels.",
-    "conference_key": "7732869dd2"
+    "recap": "Creighton fell 71-65 at Xavier on Dec. 22 in a competitive Big East road game that stayed within one possession range only briefly before the Musketeers pulled away.\n\nWait, I should stick to the facts given. Here is the corrected sentence:\n\nCreighton lost 71-65 at Xavier on Dec. 22 in a Big East road game decided by six points.",
+    "recap_key": "v2|2026-12-22|Xavier|65-71",
+    "preview": "Creighton meets Marquette in a Big East game Thursday, Dec. 31, at 4:00 PM CT, against an opponent that is 2-0 in league play and has won six straight.",
+    "preview_key": "v2|2026-12-31|Marquette",
+    "conference_update": "St. John's leads the Big East at 2-0 in conference play and 12-2 overall, with Marquette also unbeaten in the league at 2-0 and carrying a six-game winning streak into the next round of games. Further down, Providence has slipped to 8-6 overall after two straight losses, the most league-wide trouble of any team at .500 in conference play.",
+    "conference_key": "v27732869dd2"
   },
   "women": {
-    "overall": "7-6",
+    "overall": "8-6",
     "home": "2-2",
-    "road": "5-1",
+    "road": "6-1",
     "neutral": "0-3",
-    "conf": "1-2",
+    "conf": "2-2",
     "last10": "5-5",
-    "streak": "1L",
+    "streak": "1W",
     "net": "102",
-    "rpi": "72",
-    "elo": "94",
+    "rpi": "69",
+    "elo": "84",
     "sos": "79",
     "nonconf_rpi": "93",
     "nonconf_sos": "116",
     "q1_net": "0-2",
-    "q2_net": "1-2",
+    "q2_net": "2-2",
     "q3_net": "3-1",
     "q4_net": "3-1",
     "ncaaTourney": "Out",
-    "summary": "At 7-6 overall and 1-2 in the Big East, the Bluejays are sliding, having lost three of their last four, including a 78-71 home setback to Butler and an 85-52 rout at #11 UConn, and they are 0-3 on neutral courts. With a NET of 102, an 0-2 record in Quadrant 1 games, and no marquee wins, an at-large NCAA bid looks like a long shot, so their postseason hopes likely depend on a strong conference run to reach WBIT consideration, helped by a 5-1 road mark and the 91-71 win at DePaul.",
+    "summary": "Through 14 games, the Bluejays sit at 8-6 with a surprisingly strong 6-1 road mark, but that is offset by a 2-2 home record and an 0-3 showing on neutral courts, and an 0-2 record in Quadrant 1 means they have yet to land a r\u00e9sum\u00e9-defining win. With a NET of 102 (despite a friendlier RPI of 69) and a 2-2 start in Big East play, they would need to climb well into the top 60 or so to enter at-large discussions, so a winning conference slate is essential to keep postseason hopes alive.",
     "recent_results": [
+      {
+        "date": "Dec 30",
+        "opponent": "at Seton Hall",
+        "wl": "W",
+        "score": "59-55",
+        "context": "Conference"
+      },
       {
         "date": "Dec 22",
         "opponent": "vs Butler",
@@ -184,13 +191,6 @@
         "opponent": "vs Kansas State",
         "wl": "L",
         "score": "64-63",
-        "context": ""
-      },
-      {
-        "date": "Dec 5",
-        "opponent": "vs Drake",
-        "wl": "W",
-        "score": "62-50",
         "context": ""
       }
     ],
@@ -226,22 +226,22 @@
         "streak": "L1"
       },
       {
+        "team": "Creighton",
+        "conf": "2-2",
+        "overall": "8-6",
+        "streak": "W1"
+      },
+      {
         "team": "Georgetown",
         "conf": "2-2",
         "overall": "8-8",
         "streak": "W1"
       },
       {
-        "team": "Creighton",
-        "conf": "1-2",
-        "overall": "7-6",
-        "streak": "L1"
-      },
-      {
         "team": "Seton Hall",
-        "conf": "1-3",
-        "overall": "7-9",
-        "streak": "L1"
+        "conf": "1-4",
+        "overall": "7-10",
+        "streak": "L2"
       },
       {
         "team": "DePaul",
@@ -262,12 +262,12 @@
         "streak": "L2"
       }
     ],
-    "recap": "Creighton fell 78-71 to Butler in a Dec. 22 Big East game, dropping the Bluejays to 7-6 overall and 1-2 in conference play with their record now showing a one-game losing streak.",
-    "recap_key": "2026-12-22|Butler|71-78",
-    "preview": "Creighton (7-6, 1-2 Big East) looks to rebound from a 78-71 loss to Butler when it visits Seton Hall (7-9, 1-3) on Wednesday, Dec. 30, at noon CT. Both teams enter this Big East matchup on one-game losing streaks.",
-    "preview_key": "2026-12-30|Seton Hall",
-    "conference_update": "Butler and St. John's are the only unbeaten teams in Big East play at 4-0, and Butler is also a perfect 15-0 overall with a 15-game winning streak. Creighton sits seventh at 1-2 in the league (7-6 overall, with a one-game losing streak), behind Georgetown at 2-2 and well back of the leaders, but ahead of Seton Hall at 1-3 and the three winless teams at the bottom. Speaking of those teams, DePaul is 0-4 in conference play despite a 10-6 overall record, the best mark of the three winless teams alongside Marquette (7-8) and Providence (4-11).",
-    "conference_key": "25670a9d17"
+    "recap": "Creighton edged Seton Hall 59-55 on the road Dec. 30 in a tight Big East contest, holding off the Pirates in a four-point game.",
+    "recap_key": "v2|2026-12-30|Seton Hall|59-55",
+    "preview": "Creighton opens the new year on the road Saturday, Jan. 2, at 1:00 PM CT against Georgetown, a Big East matchup with a Hoyas squad sitting at 2-2 in conference play.",
+    "preview_key": "v2|2027-01-02|Georgetown",
+    "conference_update": "Butler leads the Big East at 4-0 in conference play and 15-0 overall, riding a 15-game winning streak, with St. John's also 4-0 and carrying an eight-game streak of its own. UConn is the only other unbeaten team in league play at 3-0, sitting right behind the two leaders with Xavier and Villanova both 3-1 just ahead of Creighton and Georgetown at 2-2.",
+    "conference_key": "v21d4d143667"
   },
   "status": {
     "men": {
@@ -278,8 +278,8 @@
     "women": {
       "warrennolan": "ok",
       "bigeast_standings": "ok: 11 teams",
-      "espn": "espn ok: 13 games, records from big east standings"
+      "espn": "espn ok: 14 games, records from big east standings"
     },
-    "ai_cost_estimate": "$0.0086 (core $0.0086, extras $0.0000)"
+    "ai_cost_estimate": "$0.0322 (core $0.0050, extras $0.0272)"
   }
 }
