@@ -61,6 +61,7 @@ BIGEAST_WOMEN_URL   = "https://www.bigeast.com/standings.aspx?path=wbball"
 CLAUDE_MODEL        = "claude-sonnet-5-5"
 PRICE_IN            = 2.00 / 1_000_000
 PRICE_OUT           = 10.00 / 1_000_000
+PROMPT_V            = "v2"       # bump to make cached recaps/previews/conference notes regenerate
 EXTRAS_COST_CAP     = 0.025      # max dollars of OPTIONAL AI calls (recaps/previews/conference) per run
 
 BRACKET_MATRIX      = "http://www.bracketmatrix.com"
@@ -731,68 +732,70 @@ def _when_str(dt) -> str:
 
 
 def make_extras(team: dict, ctx, rows: list, gender: str) -> dict:
-    """Standings table + AI recap, preview and conference update. Each is cached by a key so it is only re-written when something changed."""
+    """
+    Standings table + three short AI notes. Each note has ONE job so they never repeat each other:
+      recap      -> only the last game        preview -> only the next matchup
+      conference -> the rest of the league    (season summary -> the season as a whole)
+    Each is cached by a key, so it is only re-written when something changed.
+    """
     team = dict(team)
     if rows:
         team["standings"] = [{"team": r["team"], "conf": r["conf"], "overall": r["overall"], "streak": r["streak"]} for r in rows]
     games = (ctx or {}).get("games") or []
     upcoming = (ctx or {}).get("upcoming") or []
-    me = find_row(rows, "Creighton") or {}
-    form = (f"Creighton is {team.get('overall', 'N/A')} overall, {team.get('conf', 'N/A')} in the Big East, "
-            f"streak {team.get('streak', 'N/A')}.")
 
-    # ── last game recap ────────────────────────────────────────────────────
+    # ── last game recap: just the game ─────────────────────────────────────
     if games:
         g = games[-1]
-        key = f"{g['when'].date()}|{g['opp']}|{g['pf']}-{g['pa']}"
+        key = f"{PROMPT_V}|{g['when'].date()}|{g['opp']}|{g['pf']}-{g['pa']}"
         if team.get("recap_key") != key or not team.get("recap"):
             prompt = (
-                f"Write ONE sentence (max 35 words) recapping this Creighton {gender}'s basketball game for a fan site. "
-                f"Use only these facts, no preamble.\n"
+                f"Write ONE sentence (max 30 words) recapping this Creighton {gender}'s basketball game for a fan site. "
+                f"Describe only this game: result, score, opponent, site, and how close or lopsided it was. "
+                f"Do NOT mention the season record, streak or standings. Use only these facts; no preamble.\n"
                 f"Game: Creighton {'won' if g['win'] else 'lost'} {max(g['pf'], g['pa'])}-{min(g['pf'], g['pa'])} "
                 f"{'at' if g['where'] == 'away' else 'vs'} {g['opp']} on {g['when'].strftime('%b')} {g['when'].day}"
-                f"{' (neutral site)' if g['where'] == 'neutral' else ''}{' — a Big East game' if g['conf'] else ''}.\n"
-                f"Afterward: {form}")
+                f"{' (neutral site)' if g['where'] == 'neutral' else ''}{' — a Big East game' if g['conf'] else ''}.")
             text = claude_text(prompt, extra=True, label=f"{gender} recap")
             if text:
                 team["recap"], team["recap_key"] = text, key
-    # ── next game preview ──────────────────────────────────────────────────
+
+    # ── next game preview: just the matchup ────────────────────────────────
     if upcoming:
         u = upcoming[0]
-        key = f"{u['when'].date()}|{u['opp']}"
+        key = f"{PROMPT_V}|{u['when'].date()}|{u['opp']}"
         if team.get("preview_key") != key or not team.get("preview"):
             orow = find_row(rows, u["opp_plain"]) if u["conf"] else None
-            opp_line = (f"{u['opp']} is {orow['conf']} in the Big East, {orow['overall']} overall, streak {orow['streak']}."
+            opp_line = (f"\n{u['opp']} is {orow['conf']} in the Big East, {orow['overall']} overall, streak {orow['streak']}."
                         if orow else "")
-            last = (f"Last game: {'W' if games[-1]['win'] else 'L'} {max(games[-1]['pf'], games[-1]['pa'])}-"
-                    f"{min(games[-1]['pf'], games[-1]['pa'])} {'at' if games[-1]['where'] == 'away' else 'vs'} {games[-1]['opp']}."
-                    if games else "")
             prompt = (
-                f"Write ONE or TWO sentences (max 45 words) previewing Creighton's next {gender}'s basketball game for a fan site. "
-                f"Use only these facts; no preamble; do not predict a score.\n"
-                f"Next game: {_when_str(u['when'])}, {'at' if u['where'] == 'away' else 'vs'} {u['opp']}"
-                f"{' (neutral site)' if u['where'] == 'neutral' else ''}{' — a Big East game' if u['conf'] else ''}.\n"
-                f"{form} {last}\n{opp_line}")
+                f"Write ONE sentence (max 30 words) previewing Creighton's next {gender}'s basketball game for a fan site: "
+                f"when and where it is, who the opponent is, and what makes the matchup notable. "
+                f"Do NOT mention Creighton's own record, streak or last result, and do not predict a score. "
+                f"Use only these facts; no preamble.\n"
+                f"Game: {_when_str(u['when'])}, {'at' if u['where'] == 'away' else 'vs'} {u['opp']}"
+                f"{' (neutral site)' if u['where'] == 'neutral' else ''}{' — a Big East game' if u['conf'] else ''}."
+                f"{opp_line}")
             text = claude_text(prompt, extra=True, label=f"{gender} preview")
             if text:
                 team["preview"], team["preview_key"] = text, key
     elif team.get("preview"):
         team["preview"], team["preview_key"] = "", ""        # no games left on the schedule
 
-    # ── conference update ──────────────────────────────────────────────────
+    # ── conference note: the league, not Creighton ─────────────────────────
     if rows:
-        ckey = hashlib.md5("|".join(f"{r['team']}:{r['conf']}:{r['streak']}" for r in rows).encode()).hexdigest()[:10]
+        ckey = PROMPT_V + hashlib.md5("|".join(f"{r['team']}:{r['conf']}:{r['streak']}" for r in rows).encode()).hexdigest()[:10]
         if team.get("conference_key") != ckey or not team.get("conference_update"):
             table = "\n".join(f"{i}. {r['team']}: Big East {r['conf']}, overall {r['overall']}, streak {r['streak']}"
-                               for i, r in enumerate(rows, 1))
+                              for i, r in enumerate(rows, 1))
             pos = next((i for i, r in enumerate(rows, 1) if r["team"].lower().startswith("creighton")), None)
             prompt = (
                 f"Write the 'Big East Update' for a Creighton fan site ({gender}'s basketball, {SEASON_LABEL}). "
                 f"Current official Big East standings, in order:\n{table}\n"
                 f"Creighton is listed {pos}{'st' if pos == 1 else 'nd' if pos == 2 else 'rd' if pos == 3 else 'th'}. "
-                f"Write exactly 3 sentences: who is leading the league, where Creighton stands relative to the leaders "
-                f"and the rest of the pack, and one other team or streak worth noting. Use ONLY the facts above — "
-                f"no injuries, rankings or results you weren't given. No preamble.")
+                f"Write exactly 2 sentences about the LEAGUE: who is leading, and one notable team elsewhere in the "
+                f"standings (a hot or cold streak, or a team closing in on the leaders). Mention Creighton at most in "
+                f"passing — its own season is covered elsewhere on the page. Use ONLY the facts above. No preamble.")
             text = claude_text(prompt, extra=True, label=f"{gender} conference update")
             if text:
                 team["conference_update"], team["conference_key"] = text, ckey
@@ -905,11 +908,6 @@ def claude_text(prompt: str, max_tokens: int = 1024, extra: bool = False, label:
 # ── AI Summary ────────────────────────────────────────────────────────────────
 
 def generate_summary(team_data: dict, gender: str) -> str:
-    recent_str = "\n".join(
-        f"  {r['date']}: {r['wl']} {r['score']} {r['opponent']}"
-        for r in team_data.get("recent_results", [])
-    ) or "  No recent results available."
-
     is_preseason = team_data.get("overall", "0-0") in ("0-0", "N/A", "")
     phase_note = (
         "The season has NOT started yet (0-0 record, no games played). Write a preseason "
@@ -932,10 +930,8 @@ Here is their current data:
 - Last 10 games: {team_data.get('last10', 'N/A')}
 - Current streak: {team_data.get('streak', 'N/A')}
 - Quadrant 1 record: {team_data.get('q1_net', 'N/A')}
-- Most recent 5 games:
-{recent_str}
 
-Write exactly 2 sentences summarizing where this team stands right now and their postseason outlook. Be specific and use the actual data above. Be direct — no preamble. Do not start with "Creighton" — vary the opening."""
+Write exactly 2 sentences about the SEASON as a whole: how the record compares with the strength of the schedule (NET/RPI, Quadrant 1 record, home/road splits) and the postseason outlook. Do NOT mention the most recent game or any single game result — a separate recap on the page covers that. Be specific and use the data above. Be direct — no preamble. Do not start with "Creighton" — vary the opening."""
 
     return claude_text(prompt, 1024, extra=False, label=f"{gender} summary")
 
