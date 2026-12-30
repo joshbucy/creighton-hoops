@@ -152,12 +152,12 @@
     .pill.w { background: rgba(91,186,133,.18); color: var(--green); border: 1px solid rgba(91,186,133,.3); }
     .pill.l { background: rgba(224,96,96,.15); color: var(--red); border: 1px solid rgba(224,96,96,.25); }
 
-    /* Last game / next up */
-    .pulse-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
-    @media(max-width:520px) { .pulse-grid { grid-template-columns: 1fr; } }
-    .pulse-card { background: var(--surface); border: 1px solid var(--surface3); border-radius: 4px; padding: 12px 14px; }
-    .pulse-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-    .pulse-text { font-size: 15px; line-height: 1.55; color: var(--text); }
+    /* One AI card: season summary + last game + next up */
+    .snap-row { border-top: 1px solid rgba(108,173,222,.25); margin-top: 12px; padding-top: 10px; }
+    .snap-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--cu-light); margin-bottom: 3px; }
+    .snap-text { font-size: 15px; line-height: 1.55; color: var(--text); }
+    .ai-note { border-left: 3px solid var(--cu-blue); padding: 2px 0 2px 14px; margin-bottom: 16px; }
+    .ai-note .snap-label { color: var(--dim); display: flex; align-items: center; gap: 6px; }
     /* Big East standings */
     .standings-table td.rank { color: var(--dim); width: 28px; }
     .standings-table tr.me td { background: rgba(0,92,169,.22); font-weight: 700; }
@@ -412,29 +412,20 @@ function renderPanel(d, isWomen, container) {
     ? 'https://www.bigeast.com/standings.aspx?path=wbball'
     : 'https://www.bigeast.com/standings.aspx?path=mbball';
 
-  // ── Summary banner ──────────────────────────────────────────────────────────
+  // ── One AI card: season summary, then a short 'last game' and 'next up' line ──
   var banner = h('div', { class: 'summary-banner' + (isWomen ? ' ended' : '') });
   var lbl = h('div', { class: 'summary-label' + (isWomen ? ' ended' : '') });
-  var dot = h('span', { class: 'ai-dot' }); lbl.appendChild(dot); lbl.appendChild(document.createTextNode(' AI Season Summary'));
+  var dot = h('span', { class: 'ai-dot' }); lbl.appendChild(dot); lbl.appendChild(document.createTextNode(' AI Snapshot'));
   banner.appendChild(lbl);
-  var txt = h('div', { class: 'summary-text' }, d.summary || 'Summary unavailable — run scraper.py to generate.');
-  banner.appendChild(txt);
+  banner.appendChild(h('div', { class: 'summary-text' }, d.summary || 'Summary unavailable — run scraper.py to generate.'));
+  [['Last game', d.recap], ['Next up', d.preview]].forEach(function(p) {
+    if (!p[1]) return;
+    var row = h('div', { class: 'snap-row' });
+    row.appendChild(h('div', { class: 'snap-label' }, p[0]));
+    row.appendChild(h('div', { class: 'snap-text' }, p[1]));
+    banner.appendChild(row);
+  });
   container.appendChild(banner);
-
-  // ── Last game recap + next game preview (AI, written once per game) ─────────
-  if (d.recap || d.preview) {
-    var pgrid = h('div', { class: 'pulse-grid' });
-    [['Last game', d.recap], ['Next up', d.preview]].forEach(function(p) {
-      if (!p[1]) return;
-      var card = h('div', { class: 'pulse-card' });
-      var lab = h('div', { class: 'pulse-label' });
-      lab.appendChild(h('span', { class: 'ai-dot' })); lab.appendChild(document.createTextNode(' ' + p[0]));
-      card.appendChild(lab);
-      card.appendChild(h('div', { class: 'pulse-text' }, p[1]));
-      pgrid.appendChild(card);
-    });
-    container.appendChild(pgrid);
-  }
 
   // ── At a Glance ─────────────────────────────────────────────────────────────
   container.appendChild(h('h2', {}, 'At A Glance'));
@@ -493,11 +484,11 @@ function renderPanel(d, isWomen, container) {
   if (d.conference_update || (d.standings && d.standings.length)) {
     container.appendChild(h('h2', {}, 'Big East Update'));
     if (d.conference_update) {
-      var cb = h('div', { class: 'summary-banner' });
-      var clab = h('div', { class: 'summary-label' });
-      clab.appendChild(h('span', { class: 'ai-dot' })); clab.appendChild(document.createTextNode(' AI Conference Update'));
+      var cb = h('div', { class: 'ai-note' });
+      var clab = h('div', { class: 'snap-label' });
+      clab.appendChild(h('span', { class: 'ai-dot' })); clab.appendChild(document.createTextNode(' AI note'));
       cb.appendChild(clab);
-      cb.appendChild(h('div', { class: 'summary-text' }, d.conference_update));
+      cb.appendChild(h('div', { class: 'snap-text' }, d.conference_update));
       container.appendChild(cb);
     }
     if (d.standings && d.standings.length) {
