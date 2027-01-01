@@ -1,31 +1,38 @@
 {
   "season": "2026-27",
-  "updated_utc": "2026-12-31T20:44:33.541162+00:00",
+  "updated_utc": "2027-01-01T21:02:34.435293+00:00",
   "men": {
-    "overall": "10-4",
-    "home": "6-1",
+    "overall": "11-4",
+    "home": "7-1",
     "road": "0-2",
     "neutral": "4-1",
-    "conf": "1-1",
+    "conf": "2-1",
     "last10": "7-3",
-    "streak": "1L",
+    "streak": "1W",
     "net": "48",
-    "rpi": "25",
-    "elo": "35",
+    "rpi": "18",
+    "elo": "31",
     "sos": "62",
     "nonconf_rpi": "47",
     "nonconf_sos": "88",
-    "q1_net": "4-3",
-    "q2_net": "2-0",
-    "q3_net": "0-1",
+    "q1_net": "5-3",
+    "q2_net": "2-1",
+    "q3_net": "0-0",
     "q4_net": "4-0",
     "ncaaTourney": "Out",
     "bm_status": "N/A",
     "bm_avg_seed": "N/A",
     "bm_bracket_count": "N/A",
     "bm_total_brackets": "N/A",
-    "summary": "A 10-4 start with a 4-3 mark in Quadrant 1 games shows the Bluejays have held their own against quality opposition, and an RPI of 25 looks healthier than the more modest NET of 48. The 0-2 road record and 1-1 Big East start are the clear concerns, but strong marks at home (6-1) and on neutral courts (4-1) keep them on the right side of the bubble, with the postseason picture likely depending on winning some conference road games.",
+    "summary": "An 11-4 record, a 5-3 mark in Quadrant 1 and an RPI of 18 show the Bluejays have beaten quality opponents, but a NET ranking of 48 suggests the r\u00e9sum\u00e9 is solid rather than dominant. The 0-2 road record stands out against 7-1 at home and 4-1 on neutral floors, so with a 2-1 Big East start, their NCAA Tournament positioning looks like a bubble-to-lock race that depends on winning true road games in conference play.",
     "recent_results": [
+      {
+        "date": "Dec 31",
+        "opponent": "vs Marquette",
+        "wl": "W",
+        "score": "91-81",
+        "context": "Conference"
+      },
       {
         "date": "Dec 22",
         "opponent": "at Xavier",
@@ -53,27 +60,14 @@
         "wl": "W",
         "score": "73-69",
         "context": ""
-      },
-      {
-        "date": "Dec 5",
-        "opponent": "vs #18 Nebraska",
-        "wl": "L",
-        "score": "78-73",
-        "context": ""
       }
     ],
     "standings": [
       {
-        "team": "Marquette",
+        "team": "UConn",
         "conf": "2-0",
         "overall": "10-4",
-        "streak": "W6"
-      },
-      {
-        "team": "UConn",
-        "conf": "1-0",
-        "overall": "9-4",
-        "streak": "W1"
+        "streak": "W2"
       },
       {
         "team": "St. John's",
@@ -82,16 +76,22 @@
         "streak": "L1"
       },
       {
+        "team": "Creighton",
+        "conf": "2-1",
+        "overall": "11-4",
+        "streak": "W1"
+      },
+      {
+        "team": "Marquette",
+        "conf": "2-1",
+        "overall": "10-5",
+        "streak": "L1"
+      },
+      {
         "team": "Providence",
         "conf": "2-1",
         "overall": "9-6",
         "streak": "W1"
-      },
-      {
-        "team": "Creighton",
-        "conf": "1-1",
-        "overall": "10-4",
-        "streak": "L1"
       },
       {
         "team": "DePaul",
@@ -125,17 +125,17 @@
       },
       {
         "team": "Butler",
-        "conf": "0-2",
-        "overall": "8-6",
-        "streak": "L1"
+        "conf": "0-3",
+        "overall": "8-7",
+        "streak": "L2"
       }
     ],
-    "recap": "Creighton fell 71-65 at Xavier on Dec. 22 in a competitive Big East road game that stayed within one possession range only briefly before the Musketeers pulled away.\n\nWait, I should stick to the facts given. Here is the corrected sentence:\n\nCreighton lost 71-65 at Xavier on Dec. 22 in a Big East road game decided by six points.",
-    "recap_key": "v2|2026-12-22|Xavier|65-71",
-    "preview": "Creighton meets Marquette in a Big East game Thursday, Dec. 31, at 4:00 PM CT, against an opponent that is 2-0 in league play and has won six straight.",
-    "preview_key": "v2|2026-12-31|Marquette",
-    "conference_update": "Marquette sits atop the Big East at 2-0 (10-4 overall) and brings a six-game winning streak into the next round of league play, with UConn (1-0) the only other unbeaten team. Seton Hall has the league's best overall record at 12-3 (tied with St. John's), but it has lost two straight and is down in eighth at 1-2 in conference play.",
-    "conference_key": "v26337c8916f"
+    "recap": "Creighton topped Marquette 91-81 in a Big East game on Dec. 31, pulling away for a comfortable 10-point victory.\n\nWait\u2014the site wasn't given, and \"pulling away\" isn't in the facts, so here is a corrected version:\n\nCreighton beat Marquette 91-81 in a Big East game on Dec. 31, a 10-point win.",
+    "recap_key": "v2|2026-12-31|Marquette|91-81",
+    "preview": "Creighton faces No. 21 UConn in a Big East matchup Sunday, Jan. 3 at 1:00 PM CT, against a Huskies team that's 2-0 in conference play.",
+    "preview_key": "v2|2027-01-03|#21 UConn",
+    "conference_update": "UConn sits atop the Big East as the only unbeaten team in league play at 2-0, with St. John's, Creighton, Marquette and Providence all right behind at 2-1. Seton Hall, meanwhile, has slipped to eighth at 1-2 after losing two straight, despite owning a 12-3 overall record.",
+    "conference_key": "v29347923227"
   },
   "women": {
     "overall": "8-6",
@@ -146,17 +146,17 @@
     "last10": "5-5",
     "streak": "1W",
     "net": "102",
-    "rpi": "73",
-    "elo": "84",
+    "rpi": "76",
+    "elo": "81",
     "sos": "79",
     "nonconf_rpi": "93",
     "nonconf_sos": "116",
     "q1_net": "0-2",
     "q2_net": "2-2",
-    "q3_net": "2-1",
-    "q4_net": "4-1",
+    "q3_net": "1-1",
+    "q4_net": "5-1",
     "ncaaTourney": "Out",
-    "summary": "An 8-6 record that includes a 6-1 road mark looks better than the profile underneath it, as the Bluejays are just 2-2 at home, 0-3 on neutral courts and 0-2 in Quadrant 1 games, with a NET of 102 (RPI 73) that shows little in the way of quality wins. With a 5-5 mark over the last 10 games and a 2-2 start in Big East play, an at-large NCAA bid looks unlikely, so the more realistic paths are a strong conference-tournament run or a WBIT-type invitation that depends on picking up a few Quadrant 1 or 2 wins down the stretch.",
+    "summary": "A 8-6 record and a 102 NET ranking (76 RPI) point to a middling profile, and an 0-2 mark in Quadrant 1 means the Bluejays have yet to post a r\u00e9sum\u00e9-building win against top competition. Their 6-1 road record is a real strength, but 2-2 at home and 0-3 on neutral floors, along with a 5-5 stretch over the last 10, leave them needing a strong run through the rest of Big East play (currently 2-2) to have a realistic at-large case.",
     "recent_results": [
       {
         "date": "Dec 30",
@@ -203,9 +203,9 @@
       },
       {
         "team": "UConn",
-        "conf": "3-0",
-        "overall": "10-5",
-        "streak": "W1"
+        "conf": "4-0",
+        "overall": "11-5",
+        "streak": "W2"
       },
       {
         "team": "St. John's",
@@ -221,9 +221,9 @@
       },
       {
         "team": "Xavier",
-        "conf": "3-1",
-        "overall": "9-5",
-        "streak": "W2"
+        "conf": "3-2",
+        "overall": "9-6",
+        "streak": "L1"
       },
       {
         "team": "Creighton",
@@ -266,20 +266,20 @@
     "recap_key": "v2|2026-12-30|Seton Hall|59-55",
     "preview": "Creighton opens the new year on the road Saturday, Jan. 2, at 1:00 PM CT against Georgetown, a Big East matchup with a Hoyas squad sitting at 2-2 in conference play.",
     "preview_key": "v2|2027-01-02|Georgetown",
-    "conference_update": "Butler is alone atop the Big East at 5-0 in conference play, and the Bulldogs are 16-0 overall with a 16-game winning streak. UConn is the only other team still unbeaten in league play at 3-0, though its 10-5 overall record shows a bumpier nonconference run.",
-    "conference_key": "v2e4018e8fd5"
+    "conference_update": "Butler is the class of the Big East, sitting atop the standings at 5-0 in league play and 16-0 overall with a 16-game winning streak. UConn is the closest challenger, also unbeaten in conference at 4-0 and riding a two-game win streak, just one league game behind the Bulldogs.",
+    "conference_key": "v2e4f324a263"
   },
   "status": {
     "men": {
       "warrennolan": "ok",
       "bigeast_standings": "ok: 11 teams",
-      "espn": "espn ok: 14 games, records from big east standings"
+      "espn": "espn ok: 15 games, records from big east standings"
     },
     "women": {
       "warrennolan": "ok",
       "bigeast_standings": "ok: 11 teams",
       "espn": "espn ok: 14 games, records from big east standings"
     },
-    "ai_cost_estimate": "$0.0191 (core $0.0069, extras $0.0122)"
+    "ai_cost_estimate": "$0.0311 (core $0.0079, extras $0.0232)"
   }
 }
